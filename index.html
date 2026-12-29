@@ -30,6 +30,137 @@
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
+    body.dark-mode {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --aula-bg: rgba(16, 185, 129, 0.16);
+      --aula-text: #6ee7b7;
+      --aula-border: rgba(16, 185, 129, 0.35);
+      --rapat-bg: rgba(245, 158, 11, 0.16);
+      --rapat-text: #fcd34d;
+      --rapat-border: rgba(245, 158, 11, 0.35);
+      --active-bg: rgba(59, 130, 246, 0.22);
+      --active-text: #93c5fd;
+      --upcoming-bg: rgba(34, 197, 94, 0.18);
+      --upcoming-text: #86efac;
+      --done-bg: #334155;
+      --done-text: #cbd5e1;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    body.dark-mode tbody tr:hover {
+      background: #273449;
+    }
+
+    body.dark-mode .cell-note {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .search-input:focus,
+    body.dark-mode .form-control:focus {
+      background: #1e293b;
+    }
+
+    body.dark-mode .terms-list {
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .terms-sublist {
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .terms-rules-box {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    body.dark-mode .terms-rules-box .terms-section-title {
+      color: #fcd34d;
+      border-bottom-color: rgba(245, 158, 11, 0.35);
+    }
+
+    body.dark-mode .conflict-box {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    body.dark-mode .conflict-item {
+      background: #1e293b;
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .admin-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    body.dark-mode .skm-qr-box {
+      background: #0f172a;
+      border-color: #475569;
+    }
+
+    body.dark-mode .btn-danger-outline {
+      background: transparent;
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+
+    body.dark-mode .btn-danger-outline:hover {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* Mode Toggle Switch Look */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .theme-toggle-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        justify-content: center;
+        padding: 10px 8px;
+        font-size: 0.82rem;
+      }
+
+      #addScheduleBtn {
+        grid-column: 1 / -1;
+      }
+
+      .nav-tabs {
+        position: sticky;
+        top: 8px;
+        z-index: 20;
+      }
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -45,7 +176,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 20px 16px 48px;
     }
@@ -1236,11 +1367,6 @@
       margin-top: 22px;
     }
 
-    /* Hidden file input */
-    #csvFileInput {
-      display: none;
-    }
-
     /* Responsive */
     @media (max-width: 768px) {
       .container {
@@ -1332,11 +1458,16 @@
     <!-- Header -->
     <header class="header">
       <div>
-        <h1 class="header-title">Jadwal Peminjaman Ruangan</h1>
-        <p class="header-sub">Daftar jadwal Aula Dinkes dan Ruang Rapat Dinkes untuk pegawai &amp; masyarakat umum.</p>
-        <div class="header-tip">Ketuk salah satu jadwal untuk melihat keterangan lengkap &amp; nama peminjam.</div>
+        <h1 class="header-title" id="siteHeaderTitle">Jadwal Peminjaman Ruangan</h1>
+        <p class="header-sub" id="siteHeaderSub">Daftar jadwal Aula Dinkes dan Ruang Rapat Dinkes untuk pegawai &amp; masyarakat umum.</p>
+        <div class="header-tip" id="siteHeaderTip">Ketuk salah satu jadwal untuk melihat keterangan lengkap &amp; nama peminjam.</div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn theme-toggle-btn" id="themeToggleBtn" aria-label="Ganti mode gelap atau terang">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span id="themeToggleLabel">Mode Gelap</span>
+        </button>
         <button type="button" class="btn" id="adminToggleBtn" title="Aktifkan Mode Admin untuk mengedit inventaris & syarat ketentuan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span id="adminToggleLabel">Mode Admin</span>
@@ -1349,19 +1480,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Tambah Jadwal
         </button>
-        <input type="file" id="csvFileInput" accept=".csv" />
-        <button type="button" class="btn" id="importCsvBtn" title="Muat file CSV hasil unduhan dari Google Sheets">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Impor CSV
-        </button>
-        <button type="button" class="btn" id="exportCsvBtn" title="Unduh seluruh jadwal sebagai file CSV">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Ekspor CSV
-        </button>
-        <button type="button" class="btn btn-primary" id="printBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Cetak Jadwal
-        </button>
       </div>
     </header>
 
@@ -1371,8 +1489,13 @@
       <div class="admin-banner-actions">
         <button type="button" class="btn btn-sm" id="bannerSheetsBtn">Koneksi Sheets</button>
         <button type="button" class="btn btn-sm" id="bannerSyncNowBtn">Muat Ulang Data</button>
+        <button type="button" class="btn btn-sm" id="bannerEditSiteBtn">Edit Judul Web</button>
         <button type="button" class="btn btn-sm" id="bannerEditSkmBtn">Edit Barcode SKM</button>
         <button type="button" class="btn btn-sm" id="bannerEditTermsBtn">Edit Syarat &amp; Ketentuan</button>
+        <button type="button" class="btn btn-sm btn-primary" id="printBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Cetak Jadwal
+        </button>
         <button type="button" class="btn btn-sm btn-danger-outline" id="bannerLogoutAdminBtn">Keluar Admin</button>
       </div>
     </div>
@@ -1534,7 +1657,7 @@
     <!-- END TAB 2 -->
 
     <p class="footer-note">
-      AI yang buat ini.
+      Dibuat Oleh AI
     </p>
   </div>
 
@@ -1969,6 +2092,39 @@
     </div>
   </div>
 
+  <!-- Edit Site Title & Description Modal (Admin) -->
+  <div class="modal-backdrop" id="siteEditModal" role="dialog" aria-modal="true" aria-labelledby="siteEditTitle">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="siteEditTitle">Pengaturan Judul &amp; Deskripsi Web</h2>
+        <button type="button" class="modal-close" id="siteEditCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="siteEditForm" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editSiteTitle">Judul Utama Website</label>
+            <input type="text" id="editSiteTitle" class="form-control" placeholder="Jadwal Peminjaman Ruangan" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editSiteSub">Deskripsi Singkat</label>
+            <textarea id="editSiteSub" class="form-control" placeholder="Daftar jadwal Aula Dinkes dan Ruang Rapat Dinkes..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editSiteTip">Teks Petunjuk (Label Biru)</label>
+            <input type="text" id="editSiteTip" class="form-control" placeholder="Ketuk salah satu jadwal untuk melihat keterangan lengkap..." />
+            <span class="form-hint">Kosongkan jika tidak ingin menampilkan label petunjuk.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="siteEditCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary" id="siteEditSubmitBtn">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2139,7 +2295,10 @@
       skmTitle: "Survei Kepuasan Masyarakat (SKM)",
       skmDesc: "Jadwal Anda berhasil disimpan! Mohon bantu kami meningkatkan kualitas layanan dengan memindai barcode atau menekan tombol survei di bawah ini.",
       skmUrl: "https://dinkes.hstkab.go.id",
-      skmImageUrl: ""
+      skmImageUrl: "",
+      webTitle: "Jadwal Peminjaman Ruangan",
+      webSubtitle: "Daftar jadwal Aula Dinkes dan Ruang Rapat Dinkes untuk pegawai & masyarakat umum.",
+      webTip: "Ketuk salah satu jadwal untuk melihat keterangan lengkap & nama peminjam."
     };
 
     // State aplikasi
@@ -2718,8 +2877,67 @@
       } catch (e) {}
     }
 
+    function renderSiteHeader() {
+      const data = termsData || DEFAULT_TERMS;
+      const title = data.webTitle || DEFAULT_TERMS.webTitle;
+      const sub = data.webSubtitle !== undefined ? data.webSubtitle : DEFAULT_TERMS.webSubtitle;
+      const tip = data.webTip !== undefined ? data.webTip : DEFAULT_TERMS.webTip;
+      document.title = title;
+      document.getElementById("siteHeaderTitle").textContent = title;
+      document.getElementById("siteHeaderSub").textContent = sub;
+      const tipEl = document.getElementById("siteHeaderTip");
+      if (tip && tip.trim()) {
+        tipEl.textContent = tip;
+        tipEl.style.display = "inline-block";
+      } else {
+        tipEl.style.display = "none";
+      }
+    }
+
+    function openSiteEditModal() {
+      if (!isAdmin) {
+        openAdminLogin();
+        return;
+      }
+      const data = termsData || DEFAULT_TERMS;
+      document.getElementById("editSiteTitle").value = data.webTitle || DEFAULT_TERMS.webTitle;
+      document.getElementById("editSiteSub").value = data.webSubtitle !== undefined ? data.webSubtitle : DEFAULT_TERMS.webSubtitle;
+      document.getElementById("editSiteTip").value = data.webTip !== undefined ? data.webTip : DEFAULT_TERMS.webTip;
+      document.getElementById("siteEditModal").classList.add("open");
+      setTimeout(() => document.getElementById("editSiteTitle").focus(), 50);
+    }
+
+    function closeSiteEditModal() {
+      document.getElementById("siteEditModal").classList.remove("open");
+    }
+
+    async function handleSiteEditSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("siteEditSubmitBtn");
+      const updated = {
+        ...(termsData || DEFAULT_TERMS),
+        webTitle: document.getElementById("editSiteTitle").value.trim() || DEFAULT_TERMS.webTitle,
+        webSubtitle: document.getElementById("editSiteSub").value.trim(),
+        webTip: document.getElementById("editSiteTip").value.trim()
+      };
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const ok = await pushToSheets("saveTerms", updated);
+        if (!ok) return;
+        termsData = updated;
+        renderSiteHeader();
+        closeSiteEditModal();
+        showToast("Judul & deskripsi web disimpan ke Google Sheets.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan";
+      }
+    }
+
     function renderTerms() {
       if (!termsData) termsData = loadTerms();
+      renderSiteHeader();
       document.getElementById("termsModalTitle").textContent = termsData.title || DEFAULT_TERMS.title;
       document.getElementById("termsDisplaySubtitle").textContent = termsData.subtitle || DEFAULT_TERMS.subtitle;
       document.getElementById("termsDisplayOrg").textContent = termsData.org || DEFAULT_TERMS.org;
@@ -3516,59 +3734,6 @@
       }
     }
 
-    function csvCell(val) {
-      const s = String(val ?? "");
-      if (/[",\r\n]/.test(s)) {
-        return `"${s.replace(/"/g, '""')}"`;
-      }
-      return s;
-    }
-
-    function exportCSV() {
-      const headers = [
-        "Judul Kegiatan",
-        "Hari Mulai",
-        "Hari Berakhir",
-        "Waktu mulai",
-        "Waktu berakhir",
-        "Ruangan",
-        "Jumlah Kursi",
-        "Nama Peminjam",
-        "Unit Peminjam",
-        "No. Telp Peminjam",
-        "Catatan",
-        "Status"
-      ];
-      const rows = schedules.map((s) => [
-        s.judul,
-        s.hariMulai,
-        s.hariBerakhir,
-        formatToSheetDateTime(s.startIsoDate, s.startTimeStr),
-        formatToSheetDateTime(s.endIsoDate, s.endTimeStr),
-        s.ruangan,
-        s.kursi,
-        s.namaPeminjam === "-" ? "" : s.namaPeminjam,
-        s.unitPeminjam === "-" ? "" : s.unitPeminjam,
-        s.noTelp || "",
-        s.catatan,
-        s.status
-      ].map(csvCell).join(","));
-
-      const csvContent = "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const today = getTodayMidnight();
-      const stamp = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
-      a.href = url;
-      a.download = `jadwal_ruangan_${stamp}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Berhasil mengekspor ${schedules.length} jadwal ke CSV.`);
-    }
-
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -3578,103 +3743,36 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    // Parser CSV sederhana untuk file hasil unduhan Google Sheets
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let cell = "";
-      let inQuotes = false;
+    const THEME_STORAGE_KEY = "jadwal_ruangan_dinkes_theme_v1";
 
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-        if (ch === '"' && inQuotes && next === '"') {
-          cell += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          row.push(cell);
-          cell = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(cell);
-          if (row.some((v) => v.trim() !== "")) rows.push(row);
-          row = [];
-          cell = "";
-        } else {
-          cell += ch;
-        }
-      }
-      if (cell.length > 0 || row.length > 0) {
-        row.push(cell);
-        if (row.some((v) => v.trim() !== "")) rows.push(row);
-      }
-      return rows;
+    function applyTheme(mode) {
+      const isDark = mode === "dark";
+      document.body.classList.toggle("dark-mode", isDark);
+      const label = document.getElementById("themeToggleLabel");
+      const moon = document.getElementById("themeIconMoon");
+      const sun = document.getElementById("themeIconSun");
+      if (label) label.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+      if (moon) moon.style.display = isDark ? "none" : "inline";
+      if (sun) sun.style.display = isDark ? "inline" : "none";
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
     }
 
-    function handleCsvUpload(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const rows = parseCSV(String(e.target.result || ""));
-        if (rows.length < 2) {
-          showToast("File CSV kosong atau tidak valid.");
-          return;
-        }
-
-        const header = rows[0].map((h) => h.trim().toLowerCase());
-        const findCol = (keywords) => header.findIndex((h) => keywords.some((k) => h.includes(k)));
-
-        const idxJudul = findCol(["judul"]);
-        const idxHariMulai = findCol(["hari mulai"]);
-        const idxHariBerakhir = findCol(["hari berakhir"]);
-        const idxWaktuMulai = findCol(["waktu mulai"]);
-        const idxWaktuBerakhir = findCol(["waktu berakhir"]);
-        const idxRuangan = findCol(["ruangan"]);
-        const idxKursi = findCol(["kursi"]);
-        const idxNama = findCol(["nama peminjam", "peminjam"]);
-        const idxUnit = findCol(["unit"]);
-        const idxTelp = findCol(["telp", "telepon", "no hp", "no. hp", "hp", "wa", "whatsapp", "kontak"]);
-        const idxCatatan = findCol(["catatan"]);
-
-        if (idxJudul === -1 || idxWaktuMulai === -1) {
-          showToast("Kolom 'Judul Kegiatan' atau 'Waktu mulai' tidak ditemukan.");
-          return;
-        }
-
-        const mapped = rows.slice(1).map((r) => ({
-          judul: r[idxJudul] || "",
-          hariMulai: idxHariMulai >= 0 ? r[idxHariMulai] : "",
-          hariBerakhir: idxHariBerakhir >= 0 ? r[idxHariBerakhir] : "",
-          waktuMulai: r[idxWaktuMulai] || "",
-          waktuBerakhir: idxWaktuBerakhir >= 0 ? r[idxWaktuBerakhir] : "",
-          ruangan: idxRuangan >= 0 ? r[idxRuangan] : "",
-          kursi: idxKursi >= 0 ? r[idxKursi] : "",
-          namaPeminjam: idxNama >= 0 ? r[idxNama] : "",
-          unitPeminjam: idxUnit >= 0 ? r[idxUnit] : "",
-          noTelp: idxTelp >= 0 ? r[idxTelp] : "",
-          catatan: idxCatatan >= 0 ? r[idxCatatan] : ""
-        }));
-
-        const cleaned = sortSchedules(mapped.map(normalizeRecord).filter(Boolean));
-        if (cleaned.length === 0) {
-          showToast("Tidak ada jadwal valid di dalam file CSV.");
-          return;
-        }
-
-        schedules = cleaned;
-        selectedRoom = "SEMUA";
-        selectedStatus = "SEMUA";
-        searchQuery = "";
-        document.getElementById("searchInput").value = "";
-        saveToStorage();
-        refreshAll();
-        showToast(`Berhasil memuat ${cleaned.length} jadwal dari CSV.`);
-      };
-      reader.readAsText(file, "UTF-8");
+    function loadSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+      } catch (e) {}
+      return "light";
     }
 
     function init() {
+      applyTheme(loadSavedTheme());
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const next = document.body.classList.contains("dark-mode") ? "light" : "dark";
+        applyTheme(next);
+      });
       const today = getTodayMidnight();
       document.getElementById("todayLabel").textContent =
         `Hari ini: ${DAY_NAMES[today.getDay()]}, ${pad2(today.getDate())} ${MONTH_NAMES[today.getMonth()]} ${today.getFullYear()}`;
@@ -3733,20 +3831,8 @@
         window.print();
       });
 
-      // CSV Import
-      const csvInput = document.getElementById("csvFileInput");
-      document.getElementById("importCsvBtn").addEventListener("click", () => {
-        csvInput.value = "";
-        csvInput.click();
-      });
-      csvInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) handleCsvUpload(file);
-      });
-
       // CRUD buttons
       document.getElementById("addScheduleBtn").addEventListener("click", () => openFormModal(null));
-      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
 
       // Detail modal buttons
       document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
@@ -3842,6 +3928,13 @@
       });
       document.getElementById("bannerSheetsBtn").addEventListener("click", openSheetsModal);
       document.getElementById("bannerSyncNowBtn").addEventListener("click", () => syncFromSheets(true));
+      document.getElementById("bannerEditSiteBtn").addEventListener("click", openSiteEditModal);
+      document.getElementById("siteEditCloseBtn").addEventListener("click", closeSiteEditModal);
+      document.getElementById("siteEditCancelBtn").addEventListener("click", closeSiteEditModal);
+      document.getElementById("siteEditForm").addEventListener("submit", handleSiteEditSubmit);
+      document.getElementById("siteEditModal").addEventListener("click", (e) => {
+        if (e.target.id === "siteEditModal") closeSiteEditModal();
+      });
       document.getElementById("bannerEditSkmBtn").addEventListener("click", openSkmEditModal);
       document.getElementById("bannerEditTermsBtn").addEventListener("click", openTermsEditModal);
 
@@ -3925,6 +4018,7 @@
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         if (document.getElementById("deleteModal").classList.contains("open")) closeDeleteModal();
+        else if (document.getElementById("siteEditModal").classList.contains("open")) closeSiteEditModal();
         else if (document.getElementById("skmEditModal").classList.contains("open")) closeSkmEditModal();
         else if (document.getElementById("skmModal").classList.contains("open")) closeSkmModal();
         else if (document.getElementById("invFormModal").classList.contains("open")) closeInvFormModal();
