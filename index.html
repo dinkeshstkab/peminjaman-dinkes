@@ -2863,7 +2863,7 @@
 
     async function pushToSheets(action, data) {
       const url = getActiveScriptUrl();
-      if (!url) return;
+      if (!url) return true;
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -2876,11 +2876,14 @@
           if (String(result.error || "").toLowerCase().includes("pin")) {
             setAdminMode(false);
           }
-          return;
+          return false;
         }
         setSyncBadge("Terhubung ke Sheets", "ok");
+        return true;
       } catch (err) {
         setSyncBadge("Gagal Sinkron (Lokal)", "err");
+        showToast("Gagal terhubung ke Google Sheets.");
+        return false;
       }
     }
 
@@ -3071,25 +3074,50 @@
       deletingInvId = null;
     }
 
-    function confirmDelete() {
-      if (deletingInvId !== null) {
-        const delInv = deletingInvId;
-        inventory = inventory.filter((i) => i.id !== delInv);
-        saveInventory();
-        renderInventory();
-        pushToSheets("deleteInventory", { id: delInv });
+    async function confirmDelete() {
+      const btn = document.getElementById("deleteConfirmBtn");
+      const url = getActiveScriptUrl();
+
+      if (url && !isAdmin) {
         closeDeleteModal();
-        showToast("Barang inventaris berhasil dihapus.");
+        showToast("Aktifkan Mode Admin terlebih dahulu untuk menghapus data.");
+        openAdminLogin();
         return;
       }
-      if (deletingId === null) return;
-      const delSch = deletingId;
-      schedules = schedules.filter((s) => s.id !== delSch);
-      saveToStorage();
-      refreshAll();
-      pushToSheets("deleteSchedule", { id: delSch });
-      closeDeleteModal();
-      showToast("Jadwal berhasil dihapus.");
+
+      btn.disabled = true;
+      btn.textContent = "Menghapus...";
+      try {
+        if (deletingInvId !== null) {
+          const delInv = deletingInvId;
+          const ok = await pushToSheets("deleteInventory", { id: delInv });
+          if (!ok) {
+            closeDeleteModal();
+            return;
+          }
+          inventory = inventory.filter((i) => i.id !== delInv);
+          saveInventory();
+          renderInventory();
+          closeDeleteModal();
+          showToast("Barang inventaris berhasil dihapus.");
+          return;
+        }
+        if (deletingId === null) return;
+        const delSch = deletingId;
+        const ok = await pushToSheets("deleteSchedule", { id: delSch });
+        if (!ok) {
+          closeDeleteModal();
+          return;
+        }
+        schedules = schedules.filter((s) => s.id !== delSch);
+        saveToStorage();
+        refreshAll();
+        closeDeleteModal();
+        showToast("Jadwal berhasil dihapus.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ya, Hapus";
+      }
     }
 
     function csvCell(val) {
