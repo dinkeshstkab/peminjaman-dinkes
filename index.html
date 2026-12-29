@@ -1321,7 +1321,7 @@
     <div class="meta-bar">
       <span id="resultCount">Menampilkan 0 jadwal</span>
       <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span id="syncStatusBadge" style="font-size:0.78rem;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;">Mode Lokal</span>
+        <span id="syncStatusBadge" style="font-size:0.78rem;padding:2px 9px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:600;">Menghubungkan...</span>
         <span id="todayLabel"></span>
       </span>
     </div>
@@ -1424,7 +1424,7 @@
     <!-- END TAB 2 -->
 
     <p class="footer-note">
-      Status jadwal dihitung otomatis dari tanggal hari ini. Gunakan <strong>Mode Admin</strong> untuk memperbarui Data Inventaris dan Syarat &amp; Ketentuan.
+      Terhubung langsung ke Google Sheets. Status jadwal dihitung otomatis dari tanggal hari ini.
     </p>
   </div>
 
@@ -2565,7 +2565,7 @@
       document.getElementById("termsEditModal").classList.remove("open");
     }
 
-    function handleTermsEditSubmit(e) {
+    async function handleTermsEditSubmit(e) {
       e.preventDefault();
       termsData = {
         title: document.getElementById("editTermsTitle").value.trim() || DEFAULT_TERMS.title,
@@ -2578,11 +2578,11 @@
         social: document.getElementById("editTermsSocial").value.trim() || DEFAULT_TERMS.social,
         web: document.getElementById("editTermsWeb").value.trim() || DEFAULT_TERMS.web
       };
-      saveTerms();
-      renderTerms();
-      pushToSheets("saveTerms", termsData);
+      const ok = await pushToSheets("saveTerms", termsData);
+      if (!ok) return;
+      await syncFromSheets(false);
       closeTermsEditModal();
-      showToast("Syarat & Ketentuan berhasil diperbarui.");
+      showToast("Syarat & Ketentuan disimpan ke Google Sheets.");
     }
 
     // --- DATA INVENTARIS ---
@@ -2740,7 +2740,7 @@
       editingInvId = null;
     }
 
-    function handleInvFormSubmit(e) {
+    async function handleInvFormSubmit(e) {
       e.preventDefault();
       const nama = document.getElementById("invInputNama").value.trim();
       const ruangan = document.getElementById("invInputRuangan").value;
@@ -2766,20 +2766,19 @@
         catatan
       };
 
-      if (editingInvId !== null) {
-        const idx = inventory.findIndex((i) => i.id === editingInvId);
-        if (idx !== -1) inventory[idx] = payload;
-        showToast("Data inventaris diperbarui.");
-      } else {
-        inventory.push(payload);
-        nextInvId += 1;
-        showToast("Barang inventaris ditambahkan.");
+      const submitBtn = document.getElementById("invFormSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+      try {
+        const ok = await pushToSheets("saveInventory", payload);
+        if (!ok) return;
+        await syncFromSheets(false);
+        showToast(editingInvId !== null ? "Inventaris diperbarui di Google Sheets." : "Barang disimpan ke Google Sheets.");
+        closeInvFormModal();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = editingInvId !== null ? "Simpan Perubahan" : "Simpan Barang";
       }
-
-      saveInventory();
-      renderInventory();
-      pushToSheets("saveInventory", payload);
-      closeInvFormModal();
     }
 
     function openDeleteInvModal(id) {
@@ -2825,10 +2824,10 @@
     async function syncFromSheets(showSuccessToast = false) {
       const url = getActiveScriptUrl();
       if (!url) {
-        setSyncBadge("Mode Lokal", "local");
+        setSyncBadge("URL Sheets Belum Diisi", "err");
         return false;
       }
-      setSyncBadge("Menyinkronkan...", "loading");
+      setSyncBadge("Memuat dari Sheets...", "loading");
       try {
         const sep = url.includes("?") ? "&" : "?";
         const res = await fetch(`${url}${sep}action=getAll`, { method: "GET" });
@@ -2836,34 +2835,38 @@
         const data = await res.json();
         if (!data || data.ok === false) throw new Error(data && data.error ? data.error : "Respons tidak valid");
 
-        if (Array.isArray(data.schedules) && data.schedules.length > 0) {
-          schedules = data.schedules.map(normalizeRecord).filter(Boolean);
-          saveToStorage();
-          refreshAll();
-        }
-        if (Array.isArray(data.inventory) && data.inventory.length > 0) {
-          inventory = data.inventory;
-          saveInventory();
-          renderInventory();
-        }
+        schedules = Array.isArray(data.schedules)
+          ? data.schedules.map(normalizeRecord).filter(Boolean)
+          : [];
+        refreshAll();
+
+        inventory = Array.isArray(data.inventory) ? data.inventory : [];
+        renderInventory();
+
         if (data.terms && typeof data.terms === "object") {
           termsData = { ...DEFAULT_TERMS, ...data.terms };
-          saveTerms();
-          renderTerms();
+        } else {
+          termsData = JSON.parse(JSON.stringify(DEFAULT_TERMS));
         }
-        setSyncBadge("Terhubung ke Sheets", "ok");
-        if (showSuccessToast) showToast("Data berhasil disinkronkan dari Google Sheets.");
+        renderTerms();
+
+        setSyncBadge("Online (Sheets)", "ok");
+        if (showSuccessToast) showToast("Data terbaru berhasil dimuat dari Google Sheets.");
         return true;
       } catch (err) {
-        setSyncBadge("Gagal Sinkron (Lokal)", "err");
-        if (showSuccessToast) showToast("Gagal terhubung ke Google Sheets. Menampilkan data lokal.");
+        setSyncBadge("Gagal Terhubung", "err");
+        if (showSuccessToast) showToast("Gagal memuat data dari Google Sheets.");
         return false;
       }
     }
 
     async function pushToSheets(action, data) {
       const url = getActiveScriptUrl();
-      if (!url) return true;
+      if (!url) {
+        showToast("URL Google Apps Script belum diisi di file HTML.");
+        setSyncBadge("URL Sheets Belum Diisi", "err");
+        return false;
+      }
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -2881,7 +2884,7 @@
         setSyncBadge("Terhubung ke Sheets", "ok");
         return true;
       } catch (err) {
-        setSyncBadge("Gagal Sinkron (Lokal)", "err");
+        setSyncBadge("Gagal Terhubung", "err");
         showToast("Gagal terhubung ke Google Sheets.");
         return false;
       }
@@ -2984,7 +2987,7 @@
       showFormError("");
     }
 
-    function handleFormSubmit(e) {
+    async function handleFormSubmit(e) {
       e.preventDefault();
       const judul = document.getElementById("inputJudul").value.trim();
       const tglMulai = document.getElementById("inputTglMulai").value;
@@ -3044,20 +3047,19 @@
         return;
       }
 
-      if (editingId !== null) {
-        const idx = schedules.findIndex((s) => s.id === editingId);
-        if (idx !== -1) schedules[idx] = normalized;
-        showToast("Jadwal berhasil diperbarui.");
-      } else {
-        schedules.push(normalized);
-        nextId += 1;
-        showToast("Jadwal baru berhasil ditambahkan.");
+      const submitBtn = document.getElementById("formSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+      try {
+        const ok = await pushToSheets("saveSchedule", toRawObject(normalized));
+        if (!ok) return;
+        await syncFromSheets(false);
+        showToast(editingId !== null ? "Jadwal diperbarui di Google Sheets." : "Jadwal baru disimpan ke Google Sheets.");
+        closeFormModal();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = editingId !== null ? "Simpan Perubahan" : "Simpan Jadwal";
       }
-
-      saveToStorage();
-      refreshAll();
-      pushToSheets("saveSchedule", toRawObject(normalized));
-      closeFormModal();
     }
 
     function openDeleteModal(id) {
@@ -3283,9 +3285,7 @@
       document.getElementById("todayLabel").textContent =
         `Hari ini: ${DAY_NAMES[today.getDay()]}, ${pad2(today.getDate())} ${MONTH_NAMES[today.getMonth()]} ${today.getFullYear()}`;
 
-      const stored = loadFromStorage();
-      const sourceData = stored !== null ? stored : RAW_DATA;
-      schedules = sourceData.map(normalizeRecord).filter(Boolean);
+      schedules = [];
       refreshAll();
 
       // Search
@@ -3395,9 +3395,9 @@
       });
 
       // Load Terms & Inventory
-      termsData = loadTerms();
+      termsData = JSON.parse(JSON.stringify(DEFAULT_TERMS));
       renderTerms();
-      inventory = loadInventory();
+      inventory = [];
       renderInventory();
 
       // Main Tabs
@@ -3449,7 +3449,7 @@
       document.getElementById("sheetsForm").addEventListener("submit", handleSheetsSubmit);
       document.getElementById("sheetsDisconnectBtn").addEventListener("click", () => {
         try { localStorage.removeItem(SHEETS_URL_STORAGE_KEY); } catch (err) {}
-        setSyncBadge("Mode Lokal", "local");
+        setSyncBadge("URL Sheets Belum Diisi", "err");
         closeSheetsModal();
         showToast("Koneksi Google Sheets diputuskan.");
       });
