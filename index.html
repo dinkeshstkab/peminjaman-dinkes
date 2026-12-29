@@ -781,6 +781,32 @@
       background: #fff;
     }
 
+    .time-24-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-24-wrap select {
+      flex: 1 1 0;
+      min-width: 0;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-24-sep {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .time-24-unit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
     textarea.form-control {
       resize: vertical;
       min-height: 68px;
@@ -798,6 +824,63 @@
 
     .form-error.visible {
       display: block;
+    }
+
+    .conflict-box {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.85rem;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conflict-box.visible {
+      display: flex;
+    }
+
+    .conflict-title {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #b45309;
+    }
+
+    .conflict-item {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    .conflict-item a {
+      color: #047857;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .conflict-item a:hover {
+      text-decoration: underline;
+    }
+
+    .badge-conflict {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
     }
 
     .modal-body-scroll {
@@ -1461,6 +1544,7 @@
       <form id="scheduleForm" novalidate>
         <div class="modal-body modal-body-scroll">
           <div class="form-error" id="formError"></div>
+          <div class="conflict-box" id="formConflictBox" role="alert"></div>
           <div class="form-grid">
             <div class="form-group full">
               <label class="form-label" for="inputJudul">Judul Kegiatan<span class="req">*</span></label>
@@ -1472,9 +1556,14 @@
               <input type="date" id="inputTglMulai" class="form-control" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="inputJamMulai">Jam Mulai</label>
-              <input type="time" id="inputJamMulai" class="form-control" />
-              <span class="form-hint">Kosongkan jika seharian / belum pasti.</span>
+              <label class="form-label" for="inputJamMulaiHour">Jam Mulai (Format 24 Jam)</label>
+              <div class="time-24-wrap">
+                <select id="inputJamMulaiHour" class="form-control" aria-label="Jam mulai"></select>
+                <span class="time-24-sep">:</span>
+                <select id="inputJamMulaiMin" class="form-control" aria-label="Menit mulai"></select>
+                <span class="time-24-unit">WITA</span>
+              </div>
+              <span class="form-hint">Biarkan <strong>-- : --</strong> jika seharian / belum pasti.</span>
             </div>
 
             <div class="form-group">
@@ -1482,8 +1571,13 @@
               <input type="date" id="inputTglBerakhir" class="form-control" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="inputJamBerakhir">Jam Berakhir</label>
-              <input type="time" id="inputJamBerakhir" class="form-control" />
+              <label class="form-label" for="inputJamBerakhirHour">Jam Berakhir (Format 24 Jam)</label>
+              <div class="time-24-wrap">
+                <select id="inputJamBerakhirHour" class="form-control" aria-label="Jam berakhir"></select>
+                <span class="time-24-sep">:</span>
+                <select id="inputJamBerakhirMin" class="form-control" aria-label="Menit berakhir"></select>
+                <span class="time-24-unit">WITA</span>
+              </div>
             </div>
 
             <div class="form-group">
@@ -2277,6 +2371,7 @@
         <tr data-id="${item.id}">
           <td>
             <div class="cell-title">${escapeHtml(item.judul)}</div>
+            ${getConflicts(item.ruangan, item.startIsoDate, item.endIsoDate, item.id).length > 0 ? `<span class="badge-conflict">&#9888;&#65039; Jadwal bersamaan</span>` : ""}
             ${item.catatan ? `<span class="cell-note">Catatan: ${escapeHtml(item.catatan)}</span>` : ""}
           </td>
           <td>
@@ -2317,6 +2412,7 @@
             <span class="badge ${getStatusBadgeClass(item.status)}">${getStatusLabel(item.status)}</span>
           </div>
           <h3 class="card-title">${escapeHtml(item.judul)}</h3>
+          ${getConflicts(item.ruangan, item.startIsoDate, item.endIsoDate, item.id).length > 0 ? `<div style="margin-bottom:8px;"><span class="badge-conflict">&#9888;&#65039; Ada jadwal lain di hari &amp; ruangan yang sama</span></div>` : ""}
           <div class="card-info">
             <div class="card-info-row">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -2770,7 +2866,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan...";
       try {
-        const ok = await pushToSheets("saveInventory", payload);
+        const ok = await pushToSheets("saveInventory", payload, editingInvId === null);
         if (!ok) return;
         await syncFromSheets(false);
         showToast(editingInvId !== null ? "Inventaris diperbarui di Google Sheets." : "Barang disimpan ke Google Sheets.");
@@ -2860,7 +2956,7 @@
       }
     }
 
-    async function pushToSheets(action, data) {
+    async function pushToSheets(action, data, isNew = false) {
       const url = getActiveScriptUrl();
       if (!url) {
         showToast("URL Google Apps Script belum diisi di file HTML.");
@@ -2871,7 +2967,7 @@
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action, data, pin: activeAdminPin })
+          body: JSON.stringify({ action, data, isNew, pin: activeAdminPin })
         });
         const result = await res.json();
         if (result && result.ok === false) {
@@ -2946,6 +3042,107 @@
       el.classList.add("visible");
     }
 
+    function getConflicts(room, startIso, endIso, excludeId = null) {
+      const cleanRoom = String(room || "").trim().toUpperCase();
+      if (!cleanRoom || !startIso) return [];
+      const effectiveEnd = endIso && endIso >= startIso ? endIso : startIso;
+      return schedules.filter((s) => {
+        if (excludeId !== null && Number(s.id) === Number(excludeId)) return false;
+        if (s.ruangan !== cleanRoom) return false;
+        return startIso <= s.endIsoDate && effectiveEnd >= s.startIsoDate;
+      });
+    }
+
+    function updateFormConflictWarning() {
+      const box = document.getElementById("formConflictBox");
+      if (!box) return;
+      const room = document.getElementById("inputRuangan").value;
+      const startIso = document.getElementById("inputTglMulai").value;
+      const endIso = document.getElementById("inputTglBerakhir").value || startIso;
+      const conflicts = getConflicts(room, startIso, endIso, editingId);
+
+      if (conflicts.length === 0) {
+        box.innerHTML = "";
+        box.classList.remove("visible");
+        return;
+      }
+
+      const itemsHtml = conflicts.map((c) => {
+        const cleanPhone = String(c.noTelp || "").trim();
+        let digits = cleanPhone.replace(/\D/g, "");
+        if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+        const waHtml = digits.length >= 9
+          ? ` &middot; <a href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer">Chat WA (${escapeHtml(cleanPhone)})</a>`
+          : (cleanPhone ? ` &middot; Telp: ${escapeHtml(cleanPhone)}` : "");
+        return `
+          <div class="conflict-item">
+            <div><strong>${escapeHtml(c.judul)}</strong></div>
+            <div style="font-size:0.8rem;color:#526071;">
+              ${escapeHtml(c.hariLabel)}, ${escapeHtml(c.tanggalLabel)} &middot; ${escapeHtml(c.waktuLabel)}<br/>
+              Peminjam: <strong>${escapeHtml(c.namaPeminjam)}</strong> (${escapeHtml(c.unitPeminjam)})${waHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="conflict-title">&#9888;&#65039; Ruangan ini sudah terisi pada tanggal tersebut (${conflicts.length} jadwal)</div>
+        ${itemsHtml}
+        <div style="font-size:0.79rem;color:#92400e;">Jika tetap ingin memakai hari yang sama, silakan tentukan jam yang berbeda atau koordinasi dengan peminjam di atas.</div>
+      `;
+      box.classList.add("visible");
+    }
+
+    function populate24hSelects() {
+      const hourIds = ["inputJamMulaiHour", "inputJamBerakhirHour"];
+      const minIds = ["inputJamMulaiMin", "inputJamBerakhirMin"];
+
+      const hourOpts = ['<option value="">--</option>'];
+      for (let h = 0; h < 24; h++) {
+        const hh = pad2(h);
+        hourOpts.push(`<option value="${hh}">${hh}</option>`);
+      }
+      const minOpts = ['<option value="">--</option>'];
+      for (let m = 0; m < 60; m += 5) {
+        const mm = pad2(m);
+        minOpts.push(`<option value="${mm}">${mm}</option>`);
+      }
+
+      hourIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = hourOpts.join("");
+      });
+      minIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = minOpts.join("");
+      });
+    }
+
+    function set24hTimeValue(prefix, timeStr) {
+      const hEl = document.getElementById(prefix + "Hour");
+      const mEl = document.getElementById(prefix + "Min");
+      if (!hEl || !mEl) return;
+      const clean = String(timeStr || "").trim();
+      if (!clean || !clean.includes(":")) {
+        hEl.value = "";
+        mEl.value = "";
+        return;
+      }
+      const [hh, mm] = clean.split(":");
+      const hVal = pad2(parseInt(hh, 10) || 0);
+      const mNum = parseInt(mm, 10) || 0;
+      const mRounded = pad2(Math.min(55, Math.round(mNum / 5) * 5));
+      hEl.value = hVal;
+      mEl.value = mRounded;
+    }
+
+    function get24hTimeValue(prefix) {
+      const h = document.getElementById(prefix + "Hour").value;
+      const m = document.getElementById(prefix + "Min").value;
+      if (!h && !m) return "";
+      return `${h || "00"}:${m || "00"}`;
+    }
+
     function openFormModal(id = null) {
       editingId = id;
       showFormError("");
@@ -2959,9 +3156,9 @@
         document.getElementById("formSubmitBtn").textContent = "Simpan Perubahan";
         document.getElementById("inputJudul").value = item.judul;
         document.getElementById("inputTglMulai").value = item.startIsoDate;
-        document.getElementById("inputJamMulai").value = item.startTimeStr;
+        set24hTimeValue("inputJamMulai", item.startTimeStr);
         document.getElementById("inputTglBerakhir").value = item.endIsoDate;
-        document.getElementById("inputJamBerakhir").value = item.endTimeStr;
+        set24hTimeValue("inputJamBerakhir", item.endTimeStr);
         document.getElementById("inputRuangan").value = item.ruangan === "BELUM DITENTUKAN" ? "" : item.ruangan;
         document.getElementById("inputKursi").value = item.kursi;
         document.getElementById("inputNama").value = item.namaPeminjam === "-" ? "" : item.namaPeminjam;
@@ -2977,6 +3174,7 @@
         document.getElementById("inputTglBerakhir").value = todayIso;
       }
 
+      updateFormConflictWarning();
       document.getElementById("formModal").classList.add("open");
       setTimeout(() => document.getElementById("inputJudul").focus(), 50);
     }
@@ -2991,9 +3189,9 @@
       e.preventDefault();
       const judul = document.getElementById("inputJudul").value.trim();
       const tglMulai = document.getElementById("inputTglMulai").value;
-      const jamMulai = document.getElementById("inputJamMulai").value;
+      const jamMulai = get24hTimeValue("inputJamMulai");
       const tglBerakhir = document.getElementById("inputTglBerakhir").value || tglMulai;
-      const jamBerakhir = document.getElementById("inputJamBerakhir").value;
+      const jamBerakhir = get24hTimeValue("inputJamBerakhir");
       const ruangan = document.getElementById("inputRuangan").value.trim().toUpperCase();
       const kursi = document.getElementById("inputKursi").value.trim();
       const namaPeminjam = document.getElementById("inputNama").value.trim();
@@ -3027,7 +3225,7 @@
       }
 
       const rawObj = {
-        id: editingId !== null ? editingId : nextId,
+        id: editingId !== null ? editingId : "",
         judul,
         hariMulai: "",
         hariBerakhir: "",
@@ -3051,7 +3249,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan...";
       try {
-        const ok = await pushToSheets("saveSchedule", toRawObject(normalized));
+        const ok = await pushToSheets("saveSchedule", toRawObject(normalized), editingId === null);
         if (!ok) return;
         await syncFromSheets(false);
         showToast(editingId !== null ? "Jadwal diperbarui di Google Sheets." : "Jadwal baru disimpan ke Google Sheets.");
@@ -3285,6 +3483,7 @@
       document.getElementById("todayLabel").textContent =
         `Hari ini: ${DAY_NAMES[today.getDay()]}, ${pad2(today.getDate())} ${MONTH_NAMES[today.getMonth()]} ${today.getFullYear()}`;
 
+      populate24hSelects();
       schedules = [];
       refreshAll();
 
@@ -3381,7 +3580,11 @@
         if (!endEl.value || endEl.value < e.target.value) {
           endEl.value = e.target.value;
         }
+        updateFormConflictWarning();
       });
+      document.getElementById("inputTglBerakhir").addEventListener("change", updateFormConflictWarning);
+      document.getElementById("inputRuangan").addEventListener("input", updateFormConflictWarning);
+      document.getElementById("inputRuangan").addEventListener("change", updateFormConflictWarning);
       document.getElementById("formModal").addEventListener("click", (e) => {
         if (e.target.id === "formModal") closeFormModal();
       });
