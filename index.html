@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Peminjaman Ruangan</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #182230;
+      --text-muted: #526071;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --aula-bg: #ecfdf5;
+      --aula-text: #047857;
+      --aula-border: #a7f3d0;
+      --rapat-bg: #fefce8;
+      --rapat-text: #a16207;
+      --rapat-border: #fde68a;
+      --active-bg: #dbeafe;
+      --active-text: #1e40af;
+      --upcoming-bg: #dcfce7;
+      --upcoming-text: #166534;
+      --done-bg: #f1f5f9;
+      --done-text: #475569;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .header-tip {
+      margin-top: 10px;
+      font-size: 0.875rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+      border-color: #1e40af;
+    }
+
+    .btn-success {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+      border-color: #166534;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn-icon:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .btn-icon.delete:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    .btn-icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+    }
+
+    .stat-card.active-filter {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-active { background: #2563eb; }
+    .dot-upcoming { background: #16a34a; }
+    .dot-done { background: #64748b; }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search.visible {
+      display: flex;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-aula {
+      background: var(--aula-bg);
+      color: var(--aula-text);
+      border: 1px solid var(--aula-border);
+    }
+
+    .badge-rapat {
+      background: var(--rapat-bg);
+      color: var(--rapat-text);
+      border: 1px solid var(--rapat-border);
+    }
+
+    .badge-other {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid #d8b4fe;
+    }
+
+    .badge-active {
+      background: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    .badge-upcoming {
+      background: var(--upcoming-bg);
+      color: var(--upcoming-text);
+    }
+
+    .badge-done {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    /* Desktop Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody td {
+      padding: 14px;
+      font-size: 0.9rem;
+      vertical-align: top;
+    }
+
+    .cell-title {
+      font-weight: 600;
+      color: var(--text);
+      max-width: 280px;
+    }
+
+    .cell-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .cell-note {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Mobile Cards */
+    .cards-list {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .schedule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .schedule-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .card-info {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .card-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-info-row svg {
+      width: 15px;
+      height: 15px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .card-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .detail-note-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    /* Form styles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-label .req {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .form-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .modal-body-scroll {
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Main Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .nav-tab svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Admin Mode */
+    .btn-admin-on {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-admin-on:hover {
+      background: #fde68a;
+      border-color: #d97706;
+    }
+
+    .admin-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .admin-banner.visible {
+      display: flex;
+    }
+
+    .admin-banner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Inventory Status / Condition Badges */
+    .badge-cond-good {
+      background: #047857;
+      color: #fff;
+    }
+
+    .badge-cond-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .badge-cond-bad {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .badge-inv-avail {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-inv-unavail {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Admin-only helper visibility */
+    .admin-only {
+      display: none !important;
+    }
+
+    body.is-admin .admin-only {
+      display: inline-flex !important;
+    }
+
+    body.is-admin th.admin-only,
+    body.is-admin td.admin-only {
+      display: table-cell !important;
+    }
+
+    /* Terms & Conditions Modal */
+    .terms-modal {
+      max-width: 620px;
+    }
+
+    .terms-header {
+      background: linear-gradient(135deg, #0b5ea8 0%, #0e7490 100%);
+      color: #fff;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .terms-header .modal-title {
+      color: #fde047;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .terms-sub {
+      color: #ffffff;
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-top: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .terms-org {
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .terms-header .modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .terms-header .modal-close:hover {
+      background: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .terms-manager {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+
+    .terms-manager span {
+      background: #047857;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .terms-section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0b5ea8;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 4px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .terms-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: #1e293b;
+      line-height: 1.48;
+    }
+
+    .terms-sublist {
+      padding-left: 18px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      list-style-type: disc;
+      color: #334155;
+    }
+
+    .terms-rules-box {
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 6px;
+    }
+
+    .terms-rules-box .terms-section-title {
+      color: #92400e;
+      border-bottom-color: #fde68a;
+      margin-top: 0;
+    }
+
+    .terms-contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #047857;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 6px;
+      font-size: 0.84rem;
+    }
+
+    .terms-wa-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .terms-wa-link:hover {
+      text-decoration: underline;
+    }
+
+    .terms-social {
+      font-size: 0.8rem;
+      color: #d1fae5;
+      line-height: 1.4;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #182230;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer note */
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 22px;
+    }
+
+    /* Hidden file input */
+    #csvFileInput {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 12px 12px 36px;
+      }
+
+      .header {
+        padding: 18px;
+      }
+
+      .header-title {
+        font-size: 1.3rem;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-value {
+        font-size: 1.45rem;
+      }
+
+      .stat-label {
+        font-size: 0.74rem;
+      }
+
+      .table-wrap {
+        display: none;
+      }
+
+      .cards-list {
+        display: flex;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .detail-label {
+        margin-top: 6px;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+      }
+      .header-actions,
+      .header-tip,
+      .nav-tabs,
+      .admin-banner,
+      .controls,
+      .stats,
+      .modal-backdrop,
+      .toast,
+      .footer-note,
+      .cards-list,
+      .col-actions {
+        display: none !important;
+      }
+      .table-wrap {
+        display: block !important;
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .header {
+        box-shadow: none;
+        border: none;
+        padding: 0 0 12px 0;
+        border-bottom: 2px solid #182230;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header-title">Jadwal Peminjaman Ruangan</h1>
+        <p class="header-sub">Daftar jadwal Aula Dinkes dan Ruang Rapat Dinkes untuk pegawai &amp; masyarakat umum.</p>
+        <div class="header-tip">Ketuk salah satu jadwal untuk melihat keterangan lengkap &amp; nama peminjam.</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="adminToggleBtn" title="Aktifkan Mode Admin untuk mengedit inventaris & syarat ketentuan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="adminToggleLabel">Mode Admin</span>
+        </button>
+        <button type="button" class="btn" id="openTermsBtn" title="Lihat syarat dan tata tertib peminjaman">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Syarat &amp; Ketentuan
+        </button>
+        <button type="button" class="btn btn-success" id="addScheduleBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Jadwal
+        </button>
+        <input type="file" id="csvFileInput" accept=".csv" />
+        <button type="button" class="btn" id="importCsvBtn" title="Muat file CSV hasil unduhan dari Google Sheets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Impor CSV
+        </button>
+        <button type="button" class="btn" id="exportCsvBtn" title="Unduh seluruh jadwal sebagai file CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Ekspor CSV
+        </button>
+        <button type="button" class="btn btn-primary" id="printBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Cetak Jadwal
+        </button>
+      </div>
+    </header>
+
+    <!-- Admin Mode Banner -->
+    <div class="admin-banner" id="adminBanner">
+      <span><strong>Mode Admin aktif.</strong> Kamu bisa mengedit isi Syarat &amp; Ketentuan dan mengelola Data Inventaris.</span>
+      <div class="admin-banner-actions">
+        <button type="button" class="btn btn-sm" id="bannerSheetsBtn">Koneksi Sheets</button>
+        <button type="button" class="btn btn-sm" id="bannerSyncNowBtn">Muat Ulang Data</button>
+        <button type="button" class="btn btn-sm" id="bannerEditTermsBtn">Edit Syarat &amp; Ketentuan</button>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="bannerLogoutAdminBtn">Keluar Admin</button>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <nav class="nav-tabs" aria-label="Menu utama">
+      <button type="button" class="nav-tab active" data-tab="jadwal" id="tabBtnJadwal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Jadwal Ruangan
+      </button>
+      <button type="button" class="nav-tab" data-tab="inventaris" id="tabBtnInventaris">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Data Inventaris
+      </button>
+    </nav>
+
+    <!-- TAB 1: JADWAL RUANGAN -->
+    <div class="tab-panel active" id="tabJadwal">
+    <!-- Summary Cards -->
+    <section class="stats" aria-label="Ringkasan status jadwal">
+      <button type="button" class="stat-card" data-stat-filter="AKAN DATANG" id="statUpcomingBtn">
+        <div class="stat-label"><span class="dot dot-upcoming"></span>Akan Datang</div>
+        <div class="stat-value" id="countUpcoming">0</div>
+      </button>
+      <button type="button" class="stat-card" data-stat-filter="SELESAI" id="statDoneBtn">
+        <div class="stat-label"><span class="dot dot-done"></span>Selesai</div>
+        <div class="stat-value" id="countDone">0</div>
+      </button>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="controls" aria-label="Pencarian dan penyaringan jadwal">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari nama kegiatan, nama peminjam, atau unit..." autocomplete="off" />
+          <button type="button" id="clearSearchBtn" class="clear-search" aria-label="Hapus pencarian">&times;</button>
+        </div>
+        <button type="button" class="btn" id="resetFilterBtn">Reset Filter</button>
+      </div>
+
+      <div class="filters-row">
+        <div class="filter-group" id="roomFilters">
+          <span class="filter-label">Ruangan:</span>
+        </div>
+        <div class="filter-group" id="statusFilters">
+          <span class="filter-label">Status:</span>
+          <button type="button" class="pill active" data-status="SEMUA">Semua</button>
+          <button type="button" class="pill" data-status="AKAN DATANG">Akan Datang</button>
+          <button type="button" class="pill" data-status="SELESAI">Selesai</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Meta Info -->
+    <div class="meta-bar">
+      <span id="resultCount">Menampilkan 0 jadwal</span>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="syncStatusBadge" style="font-size:0.78rem;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569;font-weight:600;">Mode Lokal</span>
+        <span id="todayLabel"></span>
+      </span>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Judul Kegiatan</th>
+            <th>Hari &amp; Tanggal</th>
+            <th>Waktu</th>
+            <th>Ruangan</th>
+            <th>Kursi</th>
+            <th>Peminjam / Unit</th>
+            <th>Status</th>
+            <th class="col-actions" style="text-align:right;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="cards-list" id="cardsList"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <h3>Tidak ada jadwal yang cocok</h3>
+      <p>Coba ubah kata kunci pencarian atau pilih filter <strong>Semua</strong>.</p>
+    </div>
+
+    </div>
+    <!-- END TAB 1 -->
+
+    <!-- TAB 2: DATA INVENTARIS -->
+    <div class="tab-panel" id="tabInventaris">
+      <section class="stats" aria-label="Ringkasan data inventaris">
+        <div class="stat-card" style="cursor:default;">
+          <div class="stat-label"><span class="dot dot-upcoming"></span>Inventaris Tersedia</div>
+          <div class="stat-value" id="invCountAvail">0</div>
+        </div>
+        <div class="stat-card" style="cursor:default;">
+          <div class="stat-label"><span class="dot" style="background:#d97706;"></span>Tidak Tersedia Sementara</div>
+          <div class="stat-value" id="invCountUnavail">0</div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Filter data inventaris">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="invSearchInput" class="search-input" placeholder="Cari nama barang, kondisi, atau catatan..." autocomplete="off" />
+          </div>
+          <button type="button" class="btn btn-success admin-only" id="addInvBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Barang
+          </button>
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group" id="invRoomFilters">
+            <span class="filter-label">Ruangan:</span>
+            <button type="button" class="pill active" data-inv-room="SEMUA">Semua</button>
+            <button type="button" class="pill" data-inv-room="AULA DINKES">AULA DINKES</button>
+            <button type="button" class="pill" data-inv-room="RUANG RAPAT DINKES">RUANG RAPAT DINKES</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="meta-bar">
+        <span id="invResultCount">Menampilkan 0 barang</span>
+        <span style="font-size:0.8rem;">Aktifkan <strong>Mode Admin</strong> untuk tambah/edit/hapus barang</span>
+      </div>
+
+      <div class="table-wrap" id="invTableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Barang</th>
+              <th>Ruangan</th>
+              <th>Kondisi</th>
+              <th>Jumlah</th>
+              <th>Status</th>
+              <th>Catatan</th>
+              <th class="col-actions admin-only" style="text-align:right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="cards-list" id="invCardsList"></div>
+
+      <div class="empty-state" id="invEmptyState" style="display: none;">
+        <h3>Barang tidak ditemukan</h3>
+        <p>Coba ubah kata kunci pencarian atau pilih filter ruangan <strong>Semua</strong>.</p>
+      </div>
+    </div>
+    <!-- END TAB 2 -->
+
+    <p class="footer-note">
+      Status jadwal dihitung otomatis dari tanggal hari ini. Gunakan <strong>Mode Admin</strong> untuk memperbarui Data Inventaris dan Syarat &amp; Ketentuan.
+    </p>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="detail-badges" id="modalBadges"></div>
+          <h2 class="modal-title" id="modalTitle">Detail Kegiatan</h2>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid" id="modalDetails"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline" id="modalDeleteBtn">Hapus</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn" id="modalEditBtn">Edit</button>
+          <button type="button" class="btn btn-primary" id="modalOkBtn">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Form Modal -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="formModalTitle">Tambah Jadwal Baru</h2>
+        <button type="button" class="modal-close" id="formCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="scheduleForm" novalidate>
+        <div class="modal-body modal-body-scroll">
+          <div class="form-error" id="formError"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="inputJudul">Judul Kegiatan<span class="req">*</span></label>
+              <input type="text" id="inputJudul" class="form-control" placeholder="Contoh: Rapat Koordinasi Bulanan" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputTglMulai">Tanggal Mulai<span class="req">*</span></label>
+              <input type="date" id="inputTglMulai" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputJamMulai">Jam Mulai</label>
+              <input type="time" id="inputJamMulai" class="form-control" />
+              <span class="form-hint">Kosongkan jika seharian / belum pasti.</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputTglBerakhir">Tanggal Berakhir<span class="req">*</span></label>
+              <input type="date" id="inputTglBerakhir" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputJamBerakhir">Jam Berakhir</label>
+              <input type="time" id="inputJamBerakhir" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputRuangan">Ruangan<span class="req">*</span></label>
+              <input type="text" id="inputRuangan" class="form-control" list="ruanganOptions" placeholder="Pilih atau ketik ruangan" required />
+              <datalist id="ruanganOptions">
+                <option value="AULA DINKES"></option>
+                <option value="RUANG RAPAT DINKES"></option>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputKursi">Jumlah Kursi</label>
+              <input type="number" id="inputKursi" class="form-control" min="1" max="2000" placeholder="Contoh: 40" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputNama">Nama Peminjam</label>
+              <input type="text" id="inputNama" class="form-control" placeholder="Contoh: Budi" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputUnit">Unit Peminjam</label>
+              <input type="text" id="inputUnit" class="form-control" placeholder="Contoh: Keuangan / P2P" />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="inputNoTelp">No. Telp / WhatsApp Peminjam<span class="req">*</span></label>
+              <input type="tel" id="inputNoTelp" class="form-control" inputmode="tel" placeholder="Contoh: 085129736669" required />
+              <span class="form-hint">Untuk memudahkan koordinasi jadwal &amp; persiapan ruangan.</span>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="inputCatatan">Catatan / Keterangan</label>
+              <textarea id="inputCatatan" class="form-control" placeholder="Contoh: Pinjam proyektor, konsumsi disiapkan unit..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="form-hint">Status (Akan Datang/Selesai) dihitung otomatis.</span>
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="formCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary" id="formSubmitBtn">Simpan Jadwal</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="deleteModalTitle">Hapus Jadwal?</h2>
+        <button type="button" class="modal-close" id="deleteCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.94rem; color: var(--text-muted);">
+          Jadwal <strong id="deleteTargetName" style="color: var(--text);"></strong> akan dihapus dari daftar. Tindakan ini tidak bisa dibatalkan.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn" id="deleteCancelBtn">Batal</button>
+          <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms & Conditions Pop-up Modal -->
+  <div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal terms-modal">
+      <div class="terms-header">
+        <div>
+          <h2 class="modal-title" id="termsModalTitle">Informasi Peminjaman</h2>
+          <div class="terms-sub" id="termsDisplaySubtitle">GEDUNG AULA BAKTI HUSADA</div>
+          <div class="terms-org" id="termsDisplayOrg">Dinas Kesehatan Kabupaten Hulu Sungai Tengah</div>
+        </div>
+        <button type="button" class="modal-close" id="termsCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body modal-body-scroll">
+        <div class="terms-manager">
+          <span>Pengelola</span> <strong id="termsDisplayManager">Sub Bagian Umum dan Kepegawaian</strong>
+        </div>
+
+        <div>
+          <div class="terms-section-title">Syarat &amp; Prosedur Peminjaman</div>
+          <ul class="terms-list" id="termsDisplayProcedures"></ul>
+        </div>
+
+        <div class="terms-rules-box">
+          <div class="terms-section-title">Tata Tertib</div>
+          <ul class="terms-list" id="termsDisplayRules"></ul>
+        </div>
+
+        <div class="terms-contact-bar">
+          <div>
+            <div style="font-size:0.75rem; opacity:0.9;">Kontak Kami (WhatsApp):</div>
+            <a class="terms-wa-link" id="termsDisplayWaLink" href="https://wa.me/6285129736669" target="_blank" rel="noopener noreferrer">
+              0851-2973-6669
+            </a>
+          </div>
+          <div class="terms-social">
+            <div>IG / FB / YT: <strong id="termsDisplaySocial">dinkes_hst</strong></div>
+            <div>Web: <strong id="termsDisplayWeb">dinkes.hstkab.go.id</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn admin-only" id="termsEditFromModalBtn">Edit Isi</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-primary" id="termsAgreeBtn">Saya Mengerti &amp; Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Login Modal -->
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="modal" style="max-width: 390px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="adminLoginTitle">Masuk Mode Admin</h2>
+        <button type="button" class="modal-close" id="adminLoginCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="adminLoginForm" novalidate>
+        <div class="modal-body">
+          <div class="form-error" id="adminLoginError"></div>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Masukkan PIN admin untuk mengedit Syarat &amp; Ketentuan serta Data Inventaris.</p>
+          <div class="form-group">
+            <label class="form-label" for="inputAdminPin">PIN Admin</label>
+            <input type="password" id="inputAdminPin" class="form-control" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
+            <span class="form-hint">PIN dicek langsung di server Google Apps Script (<strong>Script Properties → ADMIN_PIN</strong>).</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="adminLoginCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary" id="adminLoginSubmitBtn">Masuk</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Terms & Conditions Modal (Admin) -->
+  <div class="modal-backdrop" id="termsEditModal" role="dialog" aria-modal="true" aria-labelledby="termsEditTitle">
+    <div class="modal terms-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="termsEditTitle">Edit Syarat &amp; Ketentuan</h2>
+        <button type="button" class="modal-close" id="termsEditCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="termsEditForm" novalidate>
+        <div class="modal-body modal-body-scroll">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="editTermsTitle">Judul Atas</label>
+              <input type="text" id="editTermsTitle" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editTermsSubtitle">Nama Gedung / Ruangan</label>
+              <input type="text" id="editTermsSubtitle" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editTermsOrg">Instansi</label>
+              <input type="text" id="editTermsOrg" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editTermsManager">Pengelola</label>
+              <input type="text" id="editTermsManager" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editTermsProcedures">Syarat &amp; Prosedur Peminjaman</label>
+              <textarea id="editTermsProcedures" class="form-control" style="min-height: 150px;"></textarea>
+              <span class="form-hint">Tulis satu poin per baris.</span>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editTermsRules">Tata Tertib</label>
+              <textarea id="editTermsRules" class="form-control" style="min-height: 100px;"></textarea>
+              <span class="form-hint">Tulis satu poin per baris.</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editTermsWa">Nomor WhatsApp</label>
+              <input type="text" id="editTermsWa" class="form-control" placeholder="0851-2973-6669" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editTermsSocial">Akun IG / FB / YT</label>
+              <input type="text" id="editTermsSocial" class="form-control" placeholder="dinkes_hst" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="editTermsWeb">Website</label>
+              <input type="text" id="editTermsWeb" class="form-control" placeholder="dinkes.hstkab.go.id" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline btn-sm" id="termsResetDefaultBtn">Kembalikan Default</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="termsEditCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inventory Create / Edit Modal (Admin) -->
+  <div class="modal-backdrop" id="invFormModal" role="dialog" aria-modal="true" aria-labelledby="invFormTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="invFormTitle">Tambah Barang Inventaris</h2>
+        <button type="button" class="modal-close" id="invFormCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="invForm" novalidate>
+        <div class="modal-body modal-body-scroll">
+          <div class="form-error" id="invFormError"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="invInputNama">Nama Barang<span class="req">*</span></label>
+              <input type="text" id="invInputNama" class="form-control" placeholder="Contoh: Kursi Hijau" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invInputRuangan">Ruangan<span class="req">*</span></label>
+              <select id="invInputRuangan" class="form-control">
+                <option value="AULA DINKES">AULA DINKES</option>
+                <option value="RUANG RAPAT DINKES">RUANG RAPAT DINKES</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invInputJumlah">Jumlah<span class="req">*</span></label>
+              <input type="number" id="invInputJumlah" class="form-control" min="0" placeholder="Contoh: 45" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invInputKondisi">Kondisi</label>
+              <select id="invInputKondisi" class="form-control">
+                <option value="BAIK">BAIK</option>
+                <option value="Belum Bisa Digunakan">Belum Bisa Digunakan</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="invInputStatus">Status</label>
+              <select id="invInputStatus" class="form-control">
+                <option value="Tersedia">Tersedia</option>
+                <option value="Tidak Tersedia Untuk Sementara">Tidak Tersedia Untuk Sementara</option>
+                <option value="Dalam Perbaikan">Dalam Perbaikan</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="invInputCatatan">Catatan</label>
+              <textarea id="invInputCatatan" class="form-control" placeholder="Contoh: Bisa ditambah sesuai request..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="invFormCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary" id="invFormSubmitBtn">Simpan Barang</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Sheets Connection Modal (Admin) -->
+  <div class="modal-backdrop" id="sheetsModal" role="dialog" aria-modal="true" aria-labelledby="sheetsModalTitle">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="sheetsModalTitle">Koneksi Google Sheets</h2>
+        <button type="button" class="modal-close" id="sheetsCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="sheetsForm" novalidate>
+        <div class="modal-body">
+          <div class="form-error" id="sheetsError"></div>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45;">
+            Tempel URL Web App dari Google Apps Script (berakhiran <code>/exec</code>) agar jadwal, inventaris, dan syarat ketentuan sinkron otomatis untuk semua pengguna.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="inputSheetsUrl">URL Web App Apps Script</label>
+            <input type="url" id="inputSheetsUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+            <span class="form-hint">Untuk deployment permanen agar otomatis aktif di semua HP pengunjung, tempel juga URL ini di baris <code>GOOGLE_SCRIPT_URL</code> dalam file HTML.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline btn-sm" id="sheetsDisconnectBtn">Putuskan</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="sheetsCancelBtn">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan &amp; Sinkronkan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AREA DATA JADWAL (MUDAH DIUBAH MANUAL)
+     * -------------------------------------------------------------------------
+     * Cukup tambah, ubah, atau hapus baris di dalam array RAW_DATA di bawah ini.
+     * Fitur pembersihan otomatis sudah aktif:
+     * - Baris dengan judul kosong atau "Judul Kegiatan" otomatis diabaikan.
+     * - Catatan bertuliskan "Catatan" otomatis diabaikan.
+     * - Format waktu titik ("14.00") maupun titik dua ("0:00:00") keduanya didukung.
+     * - Jika waktu mulai & berakhir sama-sama 00:00, ditampilkan "Seharian / jam belum ditentukan".
+     * - Status (AKAN DATANG / SELESAI) dihitung otomatis dari tanggal hari ini.
+     * =========================================================================
+     */
+    const RAW_DATA = [
+      {
+        judul: "Rekon BOK dan BLUD Puskesmas Triwulan IV Tahun 2026",
+        hariMulai: "Selasa",
+        hariBerakhir: "",
+        waktuMulai: "22/12/2026 0:00:00",
+        waktuBerakhir: "22/12/2026 0:00:00",
+        ruangan: "AULA DINKES",
+        kursi: "40",
+        namaPeminjam: "Husni",
+        unitPeminjam: "Keuangan",
+        catatan: "Catatan"
+      },
+      {
+        judul: "Promosi/Sosialisasi Poltekes BPH",
+        hariMulai: "Selasa",
+        hariBerakhir: "",
+        waktuMulai: "01/12/2026 14.00",
+        waktuBerakhir: "01/12/2026 16.00",
+        ruangan: "AULA DINKES",
+        kursi: "60",
+        namaPeminjam: "Yanti",
+        unitPeminjam: "IBI HST",
+        catatan: "Pinjam"
+      },
+      {
+        judul: "Vaksinasi HPV utk ASN & keluarga",
+        hariMulai: "Rabu",
+        hariBerakhir: "Rabu",
+        waktuMulai: "20/01/2027 08.00",
+        waktuBerakhir: "20/01/2027 16.00",
+        ruangan: "AULA DINKES",
+        kursi: "100",
+        namaPeminjam: "Rahma",
+        unitPeminjam: "PTM",
+        catatan: "pinjam"
+      },
+      {
+        judul: "Judul Kegiatan",
+        hariMulai: "",
+        hariBerakhir: "",
+        waktuMulai: "dd/mm/yyyy xx:xx",
+        waktuBerakhir: "dd/mm/yyyy xx:xx",
+        ruangan: "",
+        kursi: "",
+        namaPeminjam: "",
+        unitPeminjam: "",
+        catatan: "Catatan"
+      },
+      {
+        judul: "Validasi Data dan Entry Data Imunisais",
+        hariMulai: "Selasa",
+        hariBerakhir: "Selasa",
+        waktuMulai: "15/12/2026 0:00:00",
+        waktuBerakhir: "15/12/2026 0:00:00",
+        ruangan: "RUANG RAPAT DINKES",
+        kursi: "15",
+        namaPeminjam: "Nana",
+        unitPeminjam: "P2P",
+        catatan: "Pinjam"
+      },
+      {
+        judul: "Pengkajian Kasus Kematian Bayi",
+        hariMulai: "Selasa",
+        hariBerakhir: "Selasa",
+        waktuMulai: "29/12/2026 0:00:00",
+        waktuBerakhir: "29/12/2026 0:00:00",
+        ruangan: "AULA DINKES",
+        kursi: "50",
+        namaPeminjam: "Preti",
+        unitPeminjam: "Selasa",
+        catatan: "Pinjam"
+      },
+      {
+        judul: "Pengkajian kasus kematian bayi",
+        hariMulai: "Kamis",
+        hariBerakhir: "Kamis",
+        waktuMulai: "31/12/2026 0:00:00",
+        waktuBerakhir: "31/12/2026 0:00:00",
+        ruangan: "AULA DINKES",
+        kursi: "50",
+        namaPeminjam: "Preti",
+        unitPeminjam: "Kamis",
+        catatan: "Catatan"
+      },
+      {
+        judul: "DESK FALIDASI DATA",
+        hariMulai: "Senin",
+        hariBerakhir: "Selasa",
+        waktuMulai: "28/12/2026 0:00:00",
+        waktuBerakhir: "29/12/2026 0:00:00",
+        ruangan: "RUANG RAPAT DINKES",
+        kursi: "10",
+        namaPeminjam: "Hamsan",
+        unitPeminjam: "P2p",
+        catatan: "pinjam"
+      }
+    ];
+
+    // PIN Mode Admin TIDAK disimpan di HTML agar tetap rahasia.
+    // Pengecekan PIN dilakukan di sisi server Google Apps Script (Script Properties: ADMIN_PIN).
+    let activeAdminPin = "";
+
+    // URL Google Apps Script Web App (akhiran /exec) agar data sinkron untuk semua pengguna.
+    // Kosongkan "" jika hanya ingin memakai mode lokal / preview.
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGZaGet7OUUPiIHW9aNwyfKdMnqY0GLIMi5G_sq4-TAyHnIdxr7KsNkF_ZQoB9qqmGuw/exec";
+    const SHEETS_URL_STORAGE_KEY = "jadwal_ruangan_dinkes_sheets_url_v1";
+
+    // Data awal Inventaris dari spreadsheet
+    const DEFAULT_INVENTORY = [
+      { id: 1, ruangan: "AULA DINKES", nama: "Kursi Hijau", kondisi: "BAIK", jumlah: 45, status: "Tersedia", catatan: "" },
+      { id: 2, ruangan: "AULA DINKES", nama: "Kursi Susun", kondisi: "BAIK", jumlah: 45, status: "Tersedia", catatan: "" },
+      { id: 3, ruangan: "AULA DINKES", nama: "Videotron", kondisi: "BAIK", jumlah: 3, status: "Tersedia", catatan: "Bisa Req Mau dihidupkan yang mana" },
+      { id: 4, ruangan: "AULA DINKES", nama: "Ac/Pendingin Ruangan", kondisi: "Belum Bisa Digunakan", jumlah: 4, status: "Tidak Tersedia Untuk Sementara", catatan: "AC Aula Bisa Dihidupkan tapi hanya bagian depan saja" },
+      { id: 5, ruangan: "RUANG RAPAT DINKES", nama: "Kursi Hijau", kondisi: "BAIK", jumlah: 20, status: "Tersedia", catatan: "Bisa Ditambah Sesuai Request" },
+      { id: 6, ruangan: "RUANG RAPAT DINKES", nama: "TV 55 Inch", kondisi: "BAIK", jumlah: 1, status: "Tersedia", catatan: "" },
+      { id: 7, ruangan: "RUANG RAPAT DINKES", nama: "Kabel Hdmi", kondisi: "BAIK", jumlah: 1, status: "Tersedia", catatan: "Kabel Cukup Panjang" },
+      { id: 8, ruangan: "RUANG RAPAT DINKES", nama: "Ac/Pendingin Ruang", kondisi: "BAIK", jumlah: 1, status: "Tersedia", catatan: "" }
+    ];
+
+    // Data awal Syarat & Ketentuan dari poster resmi Dinkes HST
+    const DEFAULT_TERMS = {
+      title: "Informasi Peminjaman",
+      subtitle: "GEDUNG AULA BAKTI HUSADA",
+      org: "Dinas Kesehatan Kabupaten Hulu Sungai Tengah",
+      manager: "Sub Bagian Umum dan Kepegawaian",
+      procedures: [
+        "Bagi pihak eksternal wajib mengirim surat permohonan resmi ke Kepala Dinas.",
+        "Bagi pihak internal Dinkes, sebelum hari H kegiatan agar menginformasikan ke Kepala Dinas/Sekdis terkait dengan adanya arahan/untuk membuka kegiatan.",
+        "Permohonan/pemberitahuan peminjaman minimal 3 hari sebelum kegiatan.",
+        "Mengisi Survei Layanan Kesekretariatan dan Daftar Peminjam secara online.",
+        "Peminjam mencantumkan: Nama kegiatan, Tanggal dan waktu pemakaian, Jumlah peserta, Penanggung jawab kegiatan, dan Nomor kontak yang bisa dihubungi.",
+        "Kursi tersedia 90 buah, jika jumlah peserta berlebih, peminjam bisa mencari kursi tambahan.",
+        "Sehari sebelum acara mohon hubungi petugas kami kembali untuk persiapan.",
+        "Jika ada kegiatan pada hari yang sama mohon koordinasi sesama pengguna lainnya untuk menentukan jam/waktu mulai dan berakhirnya kegiatan.",
+        "Jika acara memerlukan Dokumentasi dan Peliputan, mohon koordinasi dengan Tim Humas PPID Dinkes ke Nomor 0851-2973-6669 (WA).",
+        "Setelah kegiatan selesai, ruangan dikembalikan dalam keadaan bersih dan rapi.",
+        "Jika terjadi kerusakan yang disengaja, menjadi tanggung jawab peminjam.",
+        "Menyalakan dan mematikan videowall & perangkat audio dari petugas kami.",
+        "Bersedia mematuhi tata tertib peminjaman gedung/ruangan."
+      ],
+      rules: [
+        "Dilarang merokok/vape di dalam ruangan.",
+        "Menjaga kebersihan dan ketertiban.",
+        "Dilarang mengatur sendiri videowall dan perangkat elektronik aula selain petugas/operator kami.",
+        "Tidak mengubah tata letak permanen tanpa izin."
+      ],
+      wa: "0851-2973-6669",
+      social: "dinkes_hst",
+      web: "dinkes.hstkab.go.id"
+    };
+
+    // State aplikasi
+    const STORAGE_KEY = "jadwal_ruangan_dinkes_v1";
+    const INV_STORAGE_KEY = "jadwal_ruangan_dinkes_inv_v1";
+    const TERMS_STORAGE_KEY = "jadwal_ruangan_dinkes_terms_v1";
+    let schedules = [];
+    let inventory = [];
+    let termsData = null;
+    let isAdmin = false;
+    let invSelectedRoom = "SEMUA";
+    let invSearchQuery = "";
+    let editingInvId = null;
+    let deletingInvId = null;
+    let nextInvId = 1;
+    let selectedRoom = "SEMUA";
+    let selectedStatus = "SEMUA";
+    let searchQuery = "";
+    let activeDetailId = null;
+    let editingId = null;
+    let deletingId = null;
+    let nextId = 1;
+
+    const MONTH_NAMES = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+    const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+    function getTodayMidnight() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Parse tanggal/jam dari format dd/mm/yyyy HH:mm(:ss) atau dd/mm/yyyy HH.mm
+    function parseDateTime(raw) {
+      if (!raw) return null;
+      const text = String(raw).trim();
+      if (!text || text.toLowerCase().includes("dd/mm/yyyy")) return null;
+
+      const parts = text.split(/\s+/);
+      const dateMatch = parts[0].match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (!dateMatch) return null;
+
+      const day = parseInt(dateMatch[1], 10);
+      const month = parseInt(dateMatch[2], 10) - 1;
+      const year = parseInt(dateMatch[3], 10);
+
+      let hour = 0;
+      let minute = 0;
+      if (parts[1]) {
+        const normalizedTime = parts[1].replace(/\./g, ":");
+        const timeMatch = normalizedTime.match(/^(\d{1,2}):(\d{1,2})/);
+        if (timeMatch) {
+          hour = parseInt(timeMatch[1], 10);
+          minute = parseInt(timeMatch[2], 10);
+        }
+      }
+
+      const dateObj = new Date(year, month, day, hour, minute, 0);
+      if (isNaN(dateObj.getTime())) return null;
+      return { dateObj, day, month, year, hour, minute };
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatShortDate(parsed) {
+      if (!parsed) return "-";
+      return `${pad2(parsed.day)} ${MONTH_NAMES[parsed.month]} ${parsed.year}`;
+    }
+
+    function normalizeRecord(row, index) {
+      const judul = String(row.judul || "").trim();
+      if (!judul || judul.toLowerCase() === "judul kegiatan") return null;
+
+      const start = parseDateTime(row.waktuMulai);
+      const end = parseDateTime(row.waktuBerakhir) || start;
+      if (!start) return null;
+
+      const startDay = new Date(start.year, start.month, start.day);
+      const endDay = new Date(end.year, end.month, end.day);
+      const today = getTodayMidnight();
+
+      let status = today > endDay ? "SELESAI" : "AKAN DATANG";
+
+      const hariMulai = String(row.hariMulai || "").trim() || DAY_NAMES[start.dateObj.getDay()];
+      const hariBerakhir = String(row.hariBerakhir || "").trim() || (startDay.getTime() === endDay.getTime() ? hariMulai : DAY_NAMES[end.dateObj.getDay()]);
+
+      const isSameDay = startDay.getTime() === endDay.getTime();
+      const hariLabel = isSameDay || hariMulai.toLowerCase() === hariBerakhir.toLowerCase()
+        ? hariMulai
+        : `${hariMulai} – ${hariBerakhir}`;
+
+      const tanggalLabel = isSameDay
+        ? formatShortDate(start)
+        : `${formatShortDate(start)} – ${formatShortDate(end)}`;
+
+      const isAllDay = start.hour === 0 && start.minute === 0 && end.hour === 0 && end.minute === 0;
+      const waktuLabel = isAllDay
+        ? "Seharian (jam belum diisi)"
+        : `${pad2(start.hour)}:${pad2(start.minute)} – ${pad2(end.hour)}:${pad2(end.minute)} WITA`;
+
+      const rawCatatan = String(row.catatan || "").trim();
+      const catatan = !rawCatatan || rawCatatan.toLowerCase() === "catatan" ? "" : rawCatatan;
+
+      const ruangan = String(row.ruangan || "").trim().toUpperCase() || "BELUM DITENTUKAN";
+      const kursi = String(row.kursi || "").trim();
+      const namaPeminjam = String(row.namaPeminjam || "").trim() || "-";
+      const unitPeminjam = String(row.unitPeminjam || "").trim() || "-";
+      const noTelp = String(row.noTelp || "").trim();
+
+      const startIsoDate = `${start.year}-${pad2(start.month + 1)}-${pad2(start.day)}`;
+      const endIsoDate = `${end.year}-${pad2(end.month + 1)}-${pad2(end.day)}`;
+      const startTimeStr = isAllDay ? "" : `${pad2(start.hour)}:${pad2(start.minute)}`;
+      const endTimeStr = isAllDay ? "" : `${pad2(end.hour)}:${pad2(end.minute)}`;
+
+      return {
+        id: row.id || (index + 1),
+        judul,
+        hariMulai,
+        hariBerakhir,
+        hariLabel,
+        tanggalLabel,
+        waktuLabel,
+        isAllDay,
+        startIsoDate,
+        endIsoDate,
+        startTimeStr,
+        endTimeStr,
+        waktuMulaiRaw: row.waktuMulai,
+        waktuBerakhirRaw: row.waktuBerakhir,
+        ruangan,
+        kursi,
+        namaPeminjam,
+        unitPeminjam,
+        noTelp,
+        catatan,
+        status,
+        startMs: startDay.getTime(),
+        endMs: endDay.getTime()
+      };
+    }
+
+    function sortSchedules(list) {
+      const rank = { "AKAN DATANG": 0, "SELESAI": 1 };
+      return [...list].sort((a, b) => {
+        if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+        if (a.status === "SELESAI") return b.startMs - a.startMs;
+        return a.startMs - b.startMs;
+      });
+    }
+
+    function getRoomBadgeClass(ruangan) {
+      if (ruangan.includes("AULA")) return "badge-aula";
+      if (ruangan.includes("RAPAT")) return "badge-rapat";
+      return "badge-other";
+    }
+
+    function getStatusBadgeClass(status) {
+      return status === "AKAN DATANG" ? "badge-upcoming" : "badge-done";
+    }
+
+    function getStatusLabel(status) {
+      return status === "AKAN DATANG" ? "Akan Datang" : "Selesai";
+    }
+
+    function toRawObject(item) {
+      return {
+        id: item.id,
+        judul: item.judul,
+        hariMulai: item.hariMulai || "",
+        hariBerakhir: item.hariBerakhir || "",
+        waktuMulai: item.waktuMulaiRaw || formatToSheetDateTime(item.startIsoDate, item.startTimeStr),
+        waktuBerakhir: item.waktuBerakhirRaw || formatToSheetDateTime(item.endIsoDate, item.endTimeStr),
+        ruangan: item.ruangan,
+        kursi: item.kursi,
+        namaPeminjam: item.namaPeminjam === "-" ? "" : item.namaPeminjam,
+        unitPeminjam: item.unitPeminjam === "-" ? "" : item.unitPeminjam,
+        noTelp: item.noTelp || "",
+        catatan: item.catatan
+      };
+    }
+
+    function formatToSheetDateTime(isoDate, timeStr) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      const t = timeStr && timeStr.trim() ? `${timeStr.trim()}:00` : "0:00:00";
+      return `${d}/${m}/${y} ${t}`;
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules.map(toRawObject)));
+      } catch (err) {
+        // Penyimpanan browser tidak tersedia
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return parsed;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function refreshAll() {
+      schedules = sortSchedules(schedules);
+      const maxId = schedules.reduce((m, s) => Math.max(m, Number(s.id) || 0), 0);
+      nextId = maxId + 1;
+      const roomsExist = [...new Set(schedules.map((s) => s.ruangan))];
+      if (selectedRoom !== "SEMUA" && !roomsExist.includes(selectedRoom)) {
+        selectedRoom = "SEMUA";
+      }
+      buildRoomFilters();
+      updateRoomDatalist();
+      updateStats();
+      updateFilterUI();
+      render();
+    }
+
+    function updateRoomDatalist() {
+      const datalist = document.getElementById("ruanganOptions");
+      if (!datalist) return;
+      const defaults = ["AULA DINKES", "RUANG RAPAT DINKES"];
+      const allRooms = [...new Set([...defaults, ...schedules.map((s) => s.ruangan)])].sort();
+      datalist.innerHTML = allRooms.map((r) => `<option value="${escapeHtml(r)}"></option>`).join("");
+    }
+
+    function buildRoomFilters() {
+      const container = document.getElementById("roomFilters");
+      const uniqueRooms = [...new Set(schedules.map((s) => s.ruangan))].sort();
+      const buttons = [
+        `<span class="filter-label">Ruangan:</span>`,
+        `<button type="button" class="pill ${selectedRoom === "SEMUA" ? "active" : ""}" data-room="SEMUA">Semua</button>`
+      ];
+      uniqueRooms.forEach((room) => {
+        const isActive = selectedRoom === room ? "active" : "";
+        buttons.push(`<button type="button" class="pill ${isActive}" data-room="${escapeHtml(room)}">${escapeHtml(room)}</button>`);
+      });
+      container.innerHTML = buttons.join("");
+
+      container.querySelectorAll(".pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedRoom = btn.dataset.room;
+          updateFilterUI();
+          render();
+        });
+      });
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll("#roomFilters .pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.room === selectedRoom);
+      });
+      document.querySelectorAll("#statusFilters .pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.status === selectedStatus);
+      });
+      document.querySelectorAll(".stat-card").forEach((card) => {
+        card.classList.toggle("active-filter", card.dataset.statFilter === selectedStatus);
+      });
+      document.getElementById("clearSearchBtn").classList.toggle("visible", searchQuery.trim().length > 0);
+    }
+
+    function updateStats() {
+      const upcoming = schedules.filter((s) => s.status === "AKAN DATANG").length;
+      const done = schedules.filter((s) => s.status === "SELESAI").length;
+      document.getElementById("countUpcoming").textContent = upcoming;
+      document.getElementById("countDone").textContent = done;
+    }
+
+    function getFilteredSchedules() {
+      const q = searchQuery.trim().toLowerCase();
+      return schedules.filter((item) => {
+        if (selectedRoom !== "SEMUA" && item.ruangan !== selectedRoom) return false;
+        if (selectedStatus !== "SEMUA" && item.status !== selectedStatus) return false;
+        if (!q) return true;
+        const haystack = [
+          item.judul,
+          item.namaPeminjam,
+          item.unitPeminjam,
+          item.noTelp,
+          item.ruangan,
+          item.catatan,
+          item.hariLabel,
+          item.tanggalLabel
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredSchedules();
+      const tableBody = document.getElementById("tableBody");
+      const cardsList = document.getElementById("cardsList");
+      const tableWrap = document.getElementById("tableWrap");
+      const emptyState = document.getElementById("emptyState");
+      const resultCount = document.getElementById("resultCount");
+
+      resultCount.textContent = `Menampilkan ${filtered.length} dari ${schedules.length} jadwal`;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = "";
+        cardsList.innerHTML = "";
+        tableWrap.style.display = "none";
+        cardsList.style.display = "none";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      tableWrap.style.display = "";
+      cardsList.style.display = "";
+
+      tableBody.innerHTML = filtered.map((item) => `
+        <tr data-id="${item.id}">
+          <td>
+            <div class="cell-title">${escapeHtml(item.judul)}</div>
+            ${item.catatan ? `<span class="cell-note">Catatan: ${escapeHtml(item.catatan)}</span>` : ""}
+          </td>
+          <td>
+            <div><strong>${escapeHtml(item.hariLabel)}</strong></div>
+            <div class="cell-sub">${escapeHtml(item.tanggalLabel)}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(item.waktuLabel)}</div>
+          </td>
+          <td>
+            <span class="badge ${getRoomBadgeClass(item.ruangan)}">${escapeHtml(item.ruangan)}</span>
+          </td>
+          <td>${item.kursi ? `${escapeHtml(item.kursi)} kursi` : "-"}</td>
+          <td>
+            <div><strong>${escapeHtml(item.namaPeminjam)}</strong></div>
+            <div class="cell-sub">${escapeHtml(item.unitPeminjam)}</div>
+          </td>
+          <td>
+            <span class="badge ${getStatusBadgeClass(item.status)}">${getStatusLabel(item.status)}</span>
+          </td>
+          <td class="col-actions" style="text-align:right;">
+            <div class="row-actions">
+              <button type="button" class="btn-icon edit" data-action="edit" data-id="${item.id}" title="Edit jadwal" aria-label="Edit jadwal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button type="button" class="btn-icon delete" data-action="delete" data-id="${item.id}" title="Hapus jadwal" aria-label="Hapus jadwal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      cardsList.innerHTML = filtered.map((item) => `
+        <article class="schedule-card" data-id="${item.id}">
+          <div class="card-top">
+            <span class="badge ${getRoomBadgeClass(item.ruangan)}">${escapeHtml(item.ruangan)}</span>
+            <span class="badge ${getStatusBadgeClass(item.status)}">${getStatusLabel(item.status)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(item.judul)}</h3>
+          <div class="card-info">
+            <div class="card-info-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>${escapeHtml(item.hariLabel)}, ${escapeHtml(item.tanggalLabel)}</span>
+            </div>
+            <div class="card-info-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>${escapeHtml(item.waktuLabel)}</span>
+            </div>
+            <div class="card-info-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>${escapeHtml(item.namaPeminjam)} (${escapeHtml(item.unitPeminjam)})${item.kursi ? ` &middot; ${escapeHtml(item.kursi)} kursi` : ""}</span>
+            </div>
+          </div>
+          ${item.catatan ? `<div style="margin-top:8px;"><span class="cell-note">Catatan: ${escapeHtml(item.catatan)}</span></div>` : ""}
+          <div class="card-footer">
+            <span>Lihat detail</span>
+            <div class="card-actions">
+              <button type="button" class="btn btn-sm" data-action="edit" data-id="${item.id}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete" data-id="${item.id}">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      tableBody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", (e) => {
+          const actionBtn = e.target.closest("[data-action]");
+          if (actionBtn) {
+            e.stopPropagation();
+            const id = Number(actionBtn.dataset.id);
+            if (actionBtn.dataset.action === "edit") openFormModal(id);
+            if (actionBtn.dataset.action === "delete") openDeleteModal(id);
+            return;
+          }
+          openModal(Number(tr.dataset.id));
+        });
+      });
+      cardsList.querySelectorAll(".schedule-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          const actionBtn = e.target.closest("[data-action]");
+          if (actionBtn) {
+            e.stopPropagation();
+            const id = Number(actionBtn.dataset.id);
+            if (actionBtn.dataset.action === "edit") openFormModal(id);
+            if (actionBtn.dataset.action === "delete") openDeleteModal(id);
+            return;
+          }
+          openModal(Number(card.dataset.id));
+        });
+      });
+    }
+
+    function formatPhoneLink(phone) {
+      const clean = String(phone || "").trim();
+      if (!clean) return `<span style="color: var(--text-muted);">Belum dicantumkan</span>`;
+      let digits = clean.replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      if (digits.length >= 9) {
+        return `<a href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer" style="color: #047857; font-weight: 700; text-decoration: none;">${escapeHtml(clean)} <span style="font-size:0.78rem; font-weight:600; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 7px; border-radius:999px; margin-left:4px;">Chat WA</span></a>`;
+      }
+      return escapeHtml(clean);
+    }
+
+    function openModal(id) {
+      const item = schedules.find((s) => s.id === id);
+      if (!item) return;
+      activeDetailId = id;
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="badge ${getRoomBadgeClass(item.ruangan)}">${escapeHtml(item.ruangan)}</span>
+        <span class="badge ${getStatusBadgeClass(item.status)}">${getStatusLabel(item.status)}</span>
+      `;
+      document.getElementById("modalTitle").textContent = item.judul;
+
+      document.getElementById("modalDetails").innerHTML = `
+        <div class="detail-label">Hari</div>
+        <div class="detail-value">${escapeHtml(item.hariLabel)}</div>
+        <div class="detail-label">Tanggal</div>
+        <div class="detail-value">${escapeHtml(item.tanggalLabel)}</div>
+        <div class="detail-label">Waktu</div>
+        <div class="detail-value">${escapeHtml(item.waktuLabel)}</div>
+        <div class="detail-label">Ruangan</div>
+        <div class="detail-value">${escapeHtml(item.ruangan)}</div>
+        <div class="detail-label">Jumlah Kursi</div>
+        <div class="detail-value">${item.kursi ? `${escapeHtml(item.kursi)} kursi` : "Tidak dicantumkan"}</div>
+        <div class="detail-label">Nama Peminjam</div>
+        <div class="detail-value">${escapeHtml(item.namaPeminjam)}</div>
+        <div class="detail-label">Unit Peminjam</div>
+        <div class="detail-value">${escapeHtml(item.unitPeminjam)}</div>
+        <div class="detail-label">No. Telp / WA</div>
+        <div class="detail-value">${formatPhoneLink(item.noTelp)}</div>
+        <div class="detail-label">Catatan</div>
+        <div class="detail-value">
+          <div class="detail-note-box">${item.catatan ? escapeHtml(item.catatan) : "Tidak ada catatan tambahan."}</div>
+        </div>
+      `;
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    // --- ADMIN MODE ---
+    function setAdminMode(active) {
+      isAdmin = active;
+      document.body.classList.toggle("is-admin", isAdmin);
+      const btn = document.getElementById("adminToggleBtn");
+      const label = document.getElementById("adminToggleLabel");
+      const banner = document.getElementById("adminBanner");
+      if (isAdmin) {
+        btn.classList.add("btn-admin-on");
+        label.textContent = "Admin Aktif";
+        banner.classList.add("visible");
+      } else {
+        activeAdminPin = "";
+        btn.classList.remove("btn-admin-on");
+        label.textContent = "Mode Admin";
+        banner.classList.remove("visible");
+      }
+    }
+
+    function openAdminLogin() {
+      document.getElementById("adminLoginError").textContent = "";
+      document.getElementById("adminLoginError").classList.remove("visible");
+      document.getElementById("inputAdminPin").value = "";
+      document.getElementById("adminLoginModal").classList.add("open");
+      setTimeout(() => document.getElementById("inputAdminPin").focus(), 50);
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("adminLoginModal").classList.remove("open");
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("inputAdminPin").value.trim();
+      const err = document.getElementById("adminLoginError");
+      const submitBtn = document.getElementById("adminLoginSubmitBtn");
+      err.textContent = "";
+      err.classList.remove("visible");
+
+      if (!pin) {
+        err.textContent = "Masukkan PIN Admin terlebih dahulu.";
+        err.classList.add("visible");
+        return;
+      }
+
+      const url = getActiveScriptUrl();
+      if (!url) {
+        err.textContent = "Web belum terhubung ke Google Apps Script. Isi GOOGLE_SCRIPT_URL terlebih dahulu.";
+        err.classList.add("visible");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memeriksa...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifyAdmin", pin })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          err.textContent = (data && data.error) ? data.error : "PIN Admin salah.";
+          err.classList.add("visible");
+          return;
+        }
+        activeAdminPin = pin;
+        setAdminMode(true);
+        closeAdminLogin();
+        showToast("Mode Admin aktif (diverifikasi server).");
+      } catch (networkErr) {
+        err.textContent = "Gagal menghubungi server Apps Script. Periksa koneksi atau URL /exec.";
+        err.classList.add("visible");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Masuk";
+      }
+    }
+
+    // --- TABS ---
+    function switchTab(tabName) {
+      document.getElementById("tabBtnJadwal").classList.toggle("active", tabName === "jadwal");
+      document.getElementById("tabBtnInventaris").classList.toggle("active", tabName === "inventaris");
+      document.getElementById("tabJadwal").classList.toggle("active", tabName === "jadwal");
+      document.getElementById("tabInventaris").classList.toggle("active", tabName === "inventaris");
+    }
+
+    // --- SYARAT & KETENTUAN (DINAMIS & EDITABLE) ---
+    function loadTerms() {
+      try {
+        const raw = localStorage.getItem(TERMS_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_TERMS));
+    }
+
+    function saveTerms() {
+      try {
+        localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify(termsData));
+      } catch (e) {}
+    }
+
+    function renderTerms() {
+      if (!termsData) termsData = loadTerms();
+      document.getElementById("termsModalTitle").textContent = termsData.title || DEFAULT_TERMS.title;
+      document.getElementById("termsDisplaySubtitle").textContent = termsData.subtitle || DEFAULT_TERMS.subtitle;
+      document.getElementById("termsDisplayOrg").textContent = termsData.org || DEFAULT_TERMS.org;
+      document.getElementById("termsDisplayManager").textContent = termsData.manager || DEFAULT_TERMS.manager;
+
+      const procEl = document.getElementById("termsDisplayProcedures");
+      procEl.innerHTML = (termsData.procedures || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+
+      const rulesEl = document.getElementById("termsDisplayRules");
+      rulesEl.innerHTML = (termsData.rules || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+
+      const waText = termsData.wa || DEFAULT_TERMS.wa;
+      let waDigits = waText.replace(/\D/g, "");
+      if (waDigits.startsWith("0")) waDigits = "62" + waDigits.slice(1);
+      const waLink = document.getElementById("termsDisplayWaLink");
+      waLink.textContent = waText;
+      waLink.href = waDigits ? `https://wa.me/${waDigits}` : "#";
+
+      document.getElementById("termsDisplaySocial").textContent = termsData.social || DEFAULT_TERMS.social;
+      document.getElementById("termsDisplayWeb").textContent = termsData.web || DEFAULT_TERMS.web;
+    }
+
+    function openTermsEditModal() {
+      if (!isAdmin) {
+        openAdminLogin();
+        return;
+      }
+      document.getElementById("editTermsTitle").value = termsData.title || "";
+      document.getElementById("editTermsSubtitle").value = termsData.subtitle || "";
+      document.getElementById("editTermsOrg").value = termsData.org || "";
+      document.getElementById("editTermsManager").value = termsData.manager || "";
+      document.getElementById("editTermsProcedures").value = (termsData.procedures || []).join("\n");
+      document.getElementById("editTermsRules").value = (termsData.rules || []).join("\n");
+      document.getElementById("editTermsWa").value = termsData.wa || "";
+      document.getElementById("editTermsSocial").value = termsData.social || "";
+      document.getElementById("editTermsWeb").value = termsData.web || "";
+      document.getElementById("termsEditModal").classList.add("open");
+    }
+
+    function closeTermsEditModal() {
+      document.getElementById("termsEditModal").classList.remove("open");
+    }
+
+    function handleTermsEditSubmit(e) {
+      e.preventDefault();
+      termsData = {
+        title: document.getElementById("editTermsTitle").value.trim() || DEFAULT_TERMS.title,
+        subtitle: document.getElementById("editTermsSubtitle").value.trim() || DEFAULT_TERMS.subtitle,
+        org: document.getElementById("editTermsOrg").value.trim() || DEFAULT_TERMS.org,
+        manager: document.getElementById("editTermsManager").value.trim() || DEFAULT_TERMS.manager,
+        procedures: document.getElementById("editTermsProcedures").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+        rules: document.getElementById("editTermsRules").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+        wa: document.getElementById("editTermsWa").value.trim() || DEFAULT_TERMS.wa,
+        social: document.getElementById("editTermsSocial").value.trim() || DEFAULT_TERMS.social,
+        web: document.getElementById("editTermsWeb").value.trim() || DEFAULT_TERMS.web
+      };
+      saveTerms();
+      renderTerms();
+      pushToSheets("saveTerms", termsData);
+      closeTermsEditModal();
+      showToast("Syarat & Ketentuan berhasil diperbarui.");
+    }
+
+    // --- DATA INVENTARIS ---
+    function loadInventory() {
+      try {
+        const raw = localStorage.getItem(INV_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+    }
+
+    function saveInventory() {
+      try {
+        localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(inventory));
+      } catch (e) {}
+    }
+
+    function getConditionBadgeClass(kondisi) {
+      const k = String(kondisi || "").toLowerCase();
+      if (k.includes("baik")) return "badge-cond-good";
+      if (k.includes("rusak berat")) return "badge-cond-bad";
+      return "badge-cond-warn";
+    }
+
+    function getInvStatusBadgeClass(status) {
+      return String(status || "").toLowerCase().includes("tidak") || String(status || "").toLowerCase().includes("perbaikan")
+        ? "badge-inv-unavail"
+        : "badge-inv-avail";
+    }
+
+    function renderInventory() {
+      const maxId = inventory.reduce((m, i) => Math.max(m, Number(i.id) || 0), 0);
+      nextInvId = maxId + 1;
+
+      const avail = inventory.filter((i) => !String(i.status || "").toLowerCase().includes("tidak") && !String(i.status || "").toLowerCase().includes("perbaikan")).length;
+      const unavail = inventory.length - avail;
+      document.getElementById("invCountAvail").textContent = avail;
+      document.getElementById("invCountUnavail").textContent = unavail;
+
+      const q = invSearchQuery.trim().toLowerCase();
+      const filtered = inventory.filter((item) => {
+        if (invSelectedRoom !== "SEMUA" && item.ruangan !== invSelectedRoom) return false;
+        if (!q) return true;
+        return [item.nama, item.ruangan, item.kondisi, item.status, item.catatan].join(" ").toLowerCase().includes(q);
+      });
+
+      document.getElementById("invResultCount").textContent = `Menampilkan ${filtered.length} dari ${inventory.length} barang`;
+
+      const tableBody = document.getElementById("invTableBody");
+      const cardsList = document.getElementById("invCardsList");
+      const tableWrap = document.getElementById("invTableWrap");
+      const emptyState = document.getElementById("invEmptyState");
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = "";
+        cardsList.innerHTML = "";
+        tableWrap.style.display = "none";
+        cardsList.style.display = "none";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      tableWrap.style.display = "";
+      cardsList.style.display = "";
+
+      tableBody.innerHTML = filtered.map((item) => `
+        <tr style="cursor:default;">
+          <td><strong>${escapeHtml(item.nama)}</strong></td>
+          <td><span class="badge ${getRoomBadgeClass(item.ruangan)}">${escapeHtml(item.ruangan)}</span></td>
+          <td><span class="badge ${getConditionBadgeClass(item.kondisi)}">${escapeHtml(item.kondisi)}</span></td>
+          <td><strong>${escapeHtml(item.jumlah)}</strong></td>
+          <td><span class="badge ${getInvStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td>${item.catatan ? escapeHtml(item.catatan) : `<span style="color:var(--text-muted);">-</span>`}</td>
+          <td class="col-actions admin-only" style="text-align:right;">
+            <div class="row-actions">
+              <button type="button" class="btn-icon edit" data-inv-action="edit" data-id="${item.id}" title="Edit barang" aria-label="Edit barang">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button type="button" class="btn-icon delete" data-inv-action="delete" data-id="${item.id}" title="Hapus barang" aria-label="Hapus barang">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      cardsList.innerHTML = filtered.map((item) => `
+        <article class="schedule-card" style="cursor:default;">
+          <div class="card-top">
+            <span class="badge ${getRoomBadgeClass(item.ruangan)}">${escapeHtml(item.ruangan)}</span>
+            <span class="badge ${getInvStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(item.nama)}</h3>
+          <div class="card-info">
+            <div class="card-info-row"><strong>Kondisi:</strong> <span class="badge ${getConditionBadgeClass(item.kondisi)}">${escapeHtml(item.kondisi)}</span></div>
+            <div class="card-info-row"><strong>Jumlah:</strong> <span>${escapeHtml(item.jumlah)} unit</span></div>
+            ${item.catatan ? `<div class="card-info-row"><strong>Catatan:</strong> <span>${escapeHtml(item.catatan)}</span></div>` : ""}
+          </div>
+          <div class="card-footer admin-only" style="width:100%;">
+            <span>Aksi Admin</span>
+            <div class="card-actions">
+              <button type="button" class="btn btn-sm" data-inv-action="edit" data-id="${item.id}">Edit</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-inv-action="delete" data-id="${item.id}">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll("[data-inv-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          if (btn.dataset.invAction === "edit") openInvFormModal(id);
+          if (btn.dataset.invAction === "delete") openDeleteInvModal(id);
+        });
+      });
+    }
+
+    function openInvFormModal(id = null) {
+      if (!isAdmin) {
+        openAdminLogin();
+        return;
+      }
+      editingInvId = id;
+      const err = document.getElementById("invFormError");
+      err.textContent = "";
+      err.classList.remove("visible");
+      document.getElementById("invForm").reset();
+
+      if (id !== null) {
+        const item = inventory.find((i) => i.id === id);
+        if (!item) return;
+        document.getElementById("invFormTitle").textContent = "Edit Barang Inventaris";
+        document.getElementById("invFormSubmitBtn").textContent = "Simpan Perubahan";
+        document.getElementById("invInputNama").value = item.nama;
+        document.getElementById("invInputRuangan").value = item.ruangan;
+        document.getElementById("invInputJumlah").value = item.jumlah;
+        document.getElementById("invInputKondisi").value = item.kondisi;
+        document.getElementById("invInputStatus").value = item.status;
+        document.getElementById("invInputCatatan").value = item.catatan || "";
+      } else {
+        document.getElementById("invFormTitle").textContent = "Tambah Barang Inventaris";
+        document.getElementById("invFormSubmitBtn").textContent = "Simpan Barang";
+      }
+
+      document.getElementById("invFormModal").classList.add("open");
+      setTimeout(() => document.getElementById("invInputNama").focus(), 50);
+    }
+
+    function closeInvFormModal() {
+      document.getElementById("invFormModal").classList.remove("open");
+      editingInvId = null;
+    }
+
+    function handleInvFormSubmit(e) {
+      e.preventDefault();
+      const nama = document.getElementById("invInputNama").value.trim();
+      const ruangan = document.getElementById("invInputRuangan").value;
+      const jumlahRaw = document.getElementById("invInputJumlah").value;
+      const kondisi = document.getElementById("invInputKondisi").value;
+      const status = document.getElementById("invInputStatus").value;
+      const catatan = document.getElementById("invInputCatatan").value.trim();
+
+      if (!nama || jumlahRaw === "") {
+        const err = document.getElementById("invFormError");
+        err.textContent = "Nama Barang dan Jumlah wajib diisi.";
+        err.classList.add("visible");
+        return;
+      }
+
+      const payload = {
+        id: editingInvId !== null ? editingInvId : nextInvId,
+        ruangan,
+        nama,
+        kondisi,
+        jumlah: Math.max(0, parseInt(jumlahRaw, 10) || 0),
+        status,
+        catatan
+      };
+
+      if (editingInvId !== null) {
+        const idx = inventory.findIndex((i) => i.id === editingInvId);
+        if (idx !== -1) inventory[idx] = payload;
+        showToast("Data inventaris diperbarui.");
+      } else {
+        inventory.push(payload);
+        nextInvId += 1;
+        showToast("Barang inventaris ditambahkan.");
+      }
+
+      saveInventory();
+      renderInventory();
+      pushToSheets("saveInventory", payload);
+      closeInvFormModal();
+    }
+
+    function openDeleteInvModal(id) {
+      const item = inventory.find((i) => i.id === id);
+      if (!item) return;
+      deletingId = null;
+      deletingInvId = id;
+      document.getElementById("deleteTargetName").textContent = `"${item.nama}" (${item.ruangan})`;
+      document.getElementById("deleteModal").classList.add("open");
+    }
+
+    // --- SINKRONISASI GOOGLE SHEETS (APPS SCRIPT) ---
+    function getActiveScriptUrl() {
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim().startsWith("https://")) {
+        return GOOGLE_SCRIPT_URL.trim();
+      }
+      try {
+        const saved = localStorage.getItem(SHEETS_URL_STORAGE_KEY) || "";
+        if (saved.trim().startsWith("https://")) return saved.trim();
+      } catch (e) {}
+      return "";
+    }
+
+    function setSyncBadge(text, type) {
+      const el = document.getElementById("syncStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      if (type === "ok") {
+        el.style.background = "#dcfce7";
+        el.style.color = "#166534";
+      } else if (type === "loading") {
+        el.style.background = "#dbeafe";
+        el.style.color = "#1e40af";
+      } else if (type === "err") {
+        el.style.background = "#fee2e2";
+        el.style.color = "#b91c1c";
+      } else {
+        el.style.background = "#f1f5f9";
+        el.style.color = "#475569";
+      }
+    }
+
+    async function syncFromSheets(showSuccessToast = false) {
+      const url = getActiveScriptUrl();
+      if (!url) {
+        setSyncBadge("Mode Lokal", "local");
+        return false;
+      }
+      setSyncBadge("Menyinkronkan...", "loading");
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=getAll`, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data || data.ok === false) throw new Error(data && data.error ? data.error : "Respons tidak valid");
+
+        if (Array.isArray(data.schedules) && data.schedules.length > 0) {
+          schedules = data.schedules.map(normalizeRecord).filter(Boolean);
+          saveToStorage();
+          refreshAll();
+        }
+        if (Array.isArray(data.inventory) && data.inventory.length > 0) {
+          inventory = data.inventory;
+          saveInventory();
+          renderInventory();
+        }
+        if (data.terms && typeof data.terms === "object") {
+          termsData = { ...DEFAULT_TERMS, ...data.terms };
+          saveTerms();
+          renderTerms();
+        }
+        setSyncBadge("Terhubung ke Sheets", "ok");
+        if (showSuccessToast) showToast("Data berhasil disinkronkan dari Google Sheets.");
+        return true;
+      } catch (err) {
+        setSyncBadge("Gagal Sinkron (Lokal)", "err");
+        if (showSuccessToast) showToast("Gagal terhubung ke Google Sheets. Menampilkan data lokal.");
+        return false;
+      }
+    }
+
+    async function pushToSheets(action, data) {
+      const url = getActiveScriptUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, data, pin: activeAdminPin })
+        });
+        const result = await res.json();
+        if (result && result.ok === false) {
+          showToast(result.error || "Perubahan ditolak oleh server.");
+          if (String(result.error || "").toLowerCase().includes("pin")) {
+            setAdminMode(false);
+          }
+          return;
+        }
+        setSyncBadge("Terhubung ke Sheets", "ok");
+      } catch (err) {
+        setSyncBadge("Gagal Sinkron (Lokal)", "err");
+      }
+    }
+
+    function openSheetsModal() {
+      if (!isAdmin) {
+        openAdminLogin();
+        return;
+      }
+      document.getElementById("sheetsError").textContent = "";
+      document.getElementById("sheetsError").classList.remove("visible");
+      document.getElementById("inputSheetsUrl").value = getActiveScriptUrl();
+      document.getElementById("sheetsModal").classList.add("open");
+    }
+
+    function closeSheetsModal() {
+      document.getElementById("sheetsModal").classList.remove("open");
+    }
+
+    async function handleSheetsSubmit(e) {
+      e.preventDefault();
+      const rawUrl = document.getElementById("inputSheetsUrl").value.trim();
+      const errEl = document.getElementById("sheetsError");
+      if (!rawUrl || !rawUrl.startsWith("https://")) {
+        errEl.textContent = "Masukkan URL valid yang diawali https:// (berakhiran /exec).";
+        errEl.classList.add("visible");
+        return;
+      }
+      try {
+        localStorage.setItem(SHEETS_URL_STORAGE_KEY, rawUrl);
+      } catch (err) {}
+      closeSheetsModal();
+      await syncFromSheets(true);
+    }
+
+    function openTermsModal() {
+      renderTerms();
+      document.getElementById("termsModal").classList.add("open");
+    }
+
+    function closeTermsModal() {
+      document.getElementById("termsModal").classList.remove("open");
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("open");
+      activeDetailId = null;
+    }
+
+    function showFormError(msg) {
+      const el = document.getElementById("formError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.remove("visible");
+        return;
+      }
+      el.textContent = msg;
+      el.classList.add("visible");
+    }
+
+    function openFormModal(id = null) {
+      editingId = id;
+      showFormError("");
+      const form = document.getElementById("scheduleForm");
+      form.reset();
+
+      if (id !== null) {
+        const item = schedules.find((s) => s.id === id);
+        if (!item) return;
+        document.getElementById("formModalTitle").textContent = "Edit Jadwal";
+        document.getElementById("formSubmitBtn").textContent = "Simpan Perubahan";
+        document.getElementById("inputJudul").value = item.judul;
+        document.getElementById("inputTglMulai").value = item.startIsoDate;
+        document.getElementById("inputJamMulai").value = item.startTimeStr;
+        document.getElementById("inputTglBerakhir").value = item.endIsoDate;
+        document.getElementById("inputJamBerakhir").value = item.endTimeStr;
+        document.getElementById("inputRuangan").value = item.ruangan === "BELUM DITENTUKAN" ? "" : item.ruangan;
+        document.getElementById("inputKursi").value = item.kursi;
+        document.getElementById("inputNama").value = item.namaPeminjam === "-" ? "" : item.namaPeminjam;
+        document.getElementById("inputUnit").value = item.unitPeminjam === "-" ? "" : item.unitPeminjam;
+        document.getElementById("inputNoTelp").value = item.noTelp || "";
+        document.getElementById("inputCatatan").value = item.catatan;
+      } else {
+        const today = getTodayMidnight();
+        const todayIso = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
+        document.getElementById("formModalTitle").textContent = "Tambah Jadwal Baru";
+        document.getElementById("formSubmitBtn").textContent = "Simpan Jadwal";
+        document.getElementById("inputTglMulai").value = todayIso;
+        document.getElementById("inputTglBerakhir").value = todayIso;
+      }
+
+      document.getElementById("formModal").classList.add("open");
+      setTimeout(() => document.getElementById("inputJudul").focus(), 50);
+    }
+
+    function closeFormModal() {
+      document.getElementById("formModal").classList.remove("open");
+      editingId = null;
+      showFormError("");
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const judul = document.getElementById("inputJudul").value.trim();
+      const tglMulai = document.getElementById("inputTglMulai").value;
+      const jamMulai = document.getElementById("inputJamMulai").value;
+      const tglBerakhir = document.getElementById("inputTglBerakhir").value || tglMulai;
+      const jamBerakhir = document.getElementById("inputJamBerakhir").value;
+      const ruangan = document.getElementById("inputRuangan").value.trim().toUpperCase();
+      const kursi = document.getElementById("inputKursi").value.trim();
+      const namaPeminjam = document.getElementById("inputNama").value.trim();
+      const unitPeminjam = document.getElementById("inputUnit").value.trim();
+      const noTelp = document.getElementById("inputNoTelp").value.trim();
+      const catatan = document.getElementById("inputCatatan").value.trim();
+
+      if (!judul) {
+        showFormError("Judul Kegiatan wajib diisi.");
+        return;
+      }
+      if (!tglMulai) {
+        showFormError("Tanggal Mulai wajib diisi.");
+        return;
+      }
+      if (tglBerakhir < tglMulai) {
+        showFormError("Tanggal Berakhir tidak boleh sebelum Tanggal Mulai.");
+        return;
+      }
+      if (!ruangan) {
+        showFormError("Ruangan wajib diisi.");
+        return;
+      }
+      if (!noTelp) {
+        showFormError("No. Telp / WhatsApp Peminjam wajib diisi.");
+        return;
+      }
+      if (tglMulai === tglBerakhir && jamMulai && jamBerakhir && jamBerakhir < jamMulai) {
+        showFormError("Jam Berakhir tidak boleh lebih awal dari Jam Mulai.");
+        return;
+      }
+
+      const rawObj = {
+        id: editingId !== null ? editingId : nextId,
+        judul,
+        hariMulai: "",
+        hariBerakhir: "",
+        waktuMulai: formatToSheetDateTime(tglMulai, jamMulai),
+        waktuBerakhir: formatToSheetDateTime(tglBerakhir, jamBerakhir || jamMulai),
+        ruangan,
+        kursi,
+        namaPeminjam,
+        unitPeminjam,
+        noTelp,
+        catatan
+      };
+
+      const normalized = normalizeRecord(rawObj, schedules.length);
+      if (!normalized) {
+        showFormError("Format tanggal atau data tidak valid.");
+        return;
+      }
+
+      if (editingId !== null) {
+        const idx = schedules.findIndex((s) => s.id === editingId);
+        if (idx !== -1) schedules[idx] = normalized;
+        showToast("Jadwal berhasil diperbarui.");
+      } else {
+        schedules.push(normalized);
+        nextId += 1;
+        showToast("Jadwal baru berhasil ditambahkan.");
+      }
+
+      saveToStorage();
+      refreshAll();
+      pushToSheets("saveSchedule", toRawObject(normalized));
+      closeFormModal();
+    }
+
+    function openDeleteModal(id) {
+      const item = schedules.find((s) => s.id === id);
+      if (!item) return;
+      deletingId = id;
+      document.getElementById("deleteTargetName").textContent = `"${item.judul}"`;
+      document.getElementById("deleteModal").classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      document.getElementById("deleteModal").classList.remove("open");
+      deletingId = null;
+      deletingInvId = null;
+    }
+
+    function confirmDelete() {
+      if (deletingInvId !== null) {
+        const delInv = deletingInvId;
+        inventory = inventory.filter((i) => i.id !== delInv);
+        saveInventory();
+        renderInventory();
+        pushToSheets("deleteInventory", { id: delInv });
+        closeDeleteModal();
+        showToast("Barang inventaris berhasil dihapus.");
+        return;
+      }
+      if (deletingId === null) return;
+      const delSch = deletingId;
+      schedules = schedules.filter((s) => s.id !== delSch);
+      saveToStorage();
+      refreshAll();
+      pushToSheets("deleteSchedule", { id: delSch });
+      closeDeleteModal();
+      showToast("Jadwal berhasil dihapus.");
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? "");
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function exportCSV() {
+      const headers = [
+        "Judul Kegiatan",
+        "Hari Mulai",
+        "Hari Berakhir",
+        "Waktu mulai",
+        "Waktu berakhir",
+        "Ruangan",
+        "Jumlah Kursi",
+        "Nama Peminjam",
+        "Unit Peminjam",
+        "No. Telp Peminjam",
+        "Catatan",
+        "Status"
+      ];
+      const rows = schedules.map((s) => [
+        s.judul,
+        s.hariMulai,
+        s.hariBerakhir,
+        formatToSheetDateTime(s.startIsoDate, s.startTimeStr),
+        formatToSheetDateTime(s.endIsoDate, s.endTimeStr),
+        s.ruangan,
+        s.kursi,
+        s.namaPeminjam === "-" ? "" : s.namaPeminjam,
+        s.unitPeminjam === "-" ? "" : s.unitPeminjam,
+        s.noTelp || "",
+        s.catatan,
+        s.status
+      ].map(csvCell).join(","));
+
+      const csvContent = "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = getTodayMidnight();
+      const stamp = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
+      a.href = url;
+      a.download = `jadwal_ruangan_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${schedules.length} jadwal ke CSV.`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Parser CSV sederhana untuk file hasil unduhan Google Sheets
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell);
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell);
+          if (row.some((v) => v.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        if (row.some((v) => v.trim() !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function handleCsvUpload(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rows = parseCSV(String(e.target.result || ""));
+        if (rows.length < 2) {
+          showToast("File CSV kosong atau tidak valid.");
+          return;
+        }
+
+        const header = rows[0].map((h) => h.trim().toLowerCase());
+        const findCol = (keywords) => header.findIndex((h) => keywords.some((k) => h.includes(k)));
+
+        const idxJudul = findCol(["judul"]);
+        const idxHariMulai = findCol(["hari mulai"]);
+        const idxHariBerakhir = findCol(["hari berakhir"]);
+        const idxWaktuMulai = findCol(["waktu mulai"]);
+        const idxWaktuBerakhir = findCol(["waktu berakhir"]);
+        const idxRuangan = findCol(["ruangan"]);
+        const idxKursi = findCol(["kursi"]);
+        const idxNama = findCol(["nama peminjam", "peminjam"]);
+        const idxUnit = findCol(["unit"]);
+        const idxTelp = findCol(["telp", "telepon", "no hp", "no. hp", "hp", "wa", "whatsapp", "kontak"]);
+        const idxCatatan = findCol(["catatan"]);
+
+        if (idxJudul === -1 || idxWaktuMulai === -1) {
+          showToast("Kolom 'Judul Kegiatan' atau 'Waktu mulai' tidak ditemukan.");
+          return;
+        }
+
+        const mapped = rows.slice(1).map((r) => ({
+          judul: r[idxJudul] || "",
+          hariMulai: idxHariMulai >= 0 ? r[idxHariMulai] : "",
+          hariBerakhir: idxHariBerakhir >= 0 ? r[idxHariBerakhir] : "",
+          waktuMulai: r[idxWaktuMulai] || "",
+          waktuBerakhir: idxWaktuBerakhir >= 0 ? r[idxWaktuBerakhir] : "",
+          ruangan: idxRuangan >= 0 ? r[idxRuangan] : "",
+          kursi: idxKursi >= 0 ? r[idxKursi] : "",
+          namaPeminjam: idxNama >= 0 ? r[idxNama] : "",
+          unitPeminjam: idxUnit >= 0 ? r[idxUnit] : "",
+          noTelp: idxTelp >= 0 ? r[idxTelp] : "",
+          catatan: idxCatatan >= 0 ? r[idxCatatan] : ""
+        }));
+
+        const cleaned = sortSchedules(mapped.map(normalizeRecord).filter(Boolean));
+        if (cleaned.length === 0) {
+          showToast("Tidak ada jadwal valid di dalam file CSV.");
+          return;
+        }
+
+        schedules = cleaned;
+        selectedRoom = "SEMUA";
+        selectedStatus = "SEMUA";
+        searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        saveToStorage();
+        refreshAll();
+        showToast(`Berhasil memuat ${cleaned.length} jadwal dari CSV.`);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function init() {
+      const today = getTodayMidnight();
+      document.getElementById("todayLabel").textContent =
+        `Hari ini: ${DAY_NAMES[today.getDay()]}, ${pad2(today.getDate())} ${MONTH_NAMES[today.getMonth()]} ${today.getFullYear()}`;
+
+      const stored = loadFromStorage();
+      const sourceData = stored !== null ? stored : RAW_DATA;
+      schedules = sourceData.map(normalizeRecord).filter(Boolean);
+      refreshAll();
+
+      // Search
+      const searchInput = document.getElementById("searchInput");
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        updateFilterUI();
+        render();
+      });
+
+      document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        updateFilterUI();
+        render();
+        searchInput.focus();
+      });
+
+      // Status filter pills
+      document.querySelectorAll("#statusFilters .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedStatus = btn.dataset.status;
+          updateFilterUI();
+          render();
+        });
+      });
+
+      // Stat card click filters
+      document.querySelectorAll(".stat-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const target = card.dataset.statFilter;
+          selectedStatus = selectedStatus === target ? "SEMUA" : target;
+          updateFilterUI();
+          render();
+        });
+      });
+
+      // Reset
+      document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        selectedRoom = "SEMUA";
+        selectedStatus = "SEMUA";
+        searchQuery = "";
+        searchInput.value = "";
+        updateFilterUI();
+        render();
+      });
+
+      // Print
+      document.getElementById("printBtn").addEventListener("click", () => {
+        window.print();
+      });
+
+      // CSV Import
+      const csvInput = document.getElementById("csvFileInput");
+      document.getElementById("importCsvBtn").addEventListener("click", () => {
+        csvInput.value = "";
+        csvInput.click();
+      });
+      csvInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleCsvUpload(file);
+      });
+
+      // CRUD buttons
+      document.getElementById("addScheduleBtn").addEventListener("click", () => openFormModal(null));
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+
+      // Detail modal buttons
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      document.getElementById("modalOkBtn").addEventListener("click", closeModal);
+      document.getElementById("modalEditBtn").addEventListener("click", () => {
+        if (activeDetailId === null) return;
+        const id = activeDetailId;
+        closeModal();
+        openFormModal(id);
+      });
+      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+        if (activeDetailId === null) return;
+        const id = activeDetailId;
+        closeModal();
+        openDeleteModal(id);
+      });
+      document.getElementById("detailModal").addEventListener("click", (e) => {
+        if (e.target.id === "detailModal") closeModal();
+      });
+
+      // Form modal buttons
+      document.getElementById("formCloseBtn").addEventListener("click", closeFormModal);
+      document.getElementById("formCancelBtn").addEventListener("click", closeFormModal);
+      document.getElementById("scheduleForm").addEventListener("submit", handleFormSubmit);
+      document.getElementById("inputTglMulai").addEventListener("change", (e) => {
+        const endEl = document.getElementById("inputTglBerakhir");
+        if (!endEl.value || endEl.value < e.target.value) {
+          endEl.value = e.target.value;
+        }
+      });
+      document.getElementById("formModal").addEventListener("click", (e) => {
+        if (e.target.id === "formModal") closeFormModal();
+      });
+
+      // Delete modal buttons
+      document.getElementById("deleteCloseBtn").addEventListener("click", closeDeleteModal);
+      document.getElementById("deleteCancelBtn").addEventListener("click", closeDeleteModal);
+      document.getElementById("deleteConfirmBtn").addEventListener("click", confirmDelete);
+      document.getElementById("deleteModal").addEventListener("click", (e) => {
+        if (e.target.id === "deleteModal") closeDeleteModal();
+      });
+
+      // Load Terms & Inventory
+      termsData = loadTerms();
+      renderTerms();
+      inventory = loadInventory();
+      renderInventory();
+
+      // Main Tabs
+      document.getElementById("tabBtnJadwal").addEventListener("click", () => switchTab("jadwal"));
+      document.getElementById("tabBtnInventaris").addEventListener("click", () => switchTab("inventaris"));
+
+      // Inventory search & room filter
+      document.getElementById("invSearchInput").addEventListener("input", (e) => {
+        invSearchQuery = e.target.value;
+        renderInventory();
+      });
+      document.querySelectorAll("#invRoomFilters .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          invSelectedRoom = btn.dataset.invRoom;
+          document.querySelectorAll("#invRoomFilters .pill").forEach((b) => {
+            b.classList.toggle("active", b.dataset.invRoom === invSelectedRoom);
+          });
+          renderInventory();
+        });
+      });
+
+      // Inventory form modal
+      document.getElementById("addInvBtn").addEventListener("click", () => openInvFormModal(null));
+      document.getElementById("invFormCloseBtn").addEventListener("click", closeInvFormModal);
+      document.getElementById("invFormCancelBtn").addEventListener("click", closeInvFormModal);
+      document.getElementById("invForm").addEventListener("submit", handleInvFormSubmit);
+      document.getElementById("invFormModal").addEventListener("click", (e) => {
+        if (e.target.id === "invFormModal") closeInvFormModal();
+      });
+
+      // Admin Mode toggle & login
+      document.getElementById("adminToggleBtn").addEventListener("click", () => {
+        if (isAdmin) {
+          setAdminMode(false);
+          showToast("Keluar dari Mode Admin.");
+        } else {
+          openAdminLogin();
+        }
+      });
+      document.getElementById("bannerLogoutAdminBtn").addEventListener("click", () => {
+        setAdminMode(false);
+        showToast("Keluar dari Mode Admin.");
+      });
+      document.getElementById("bannerSheetsBtn").addEventListener("click", openSheetsModal);
+      document.getElementById("bannerSyncNowBtn").addEventListener("click", () => syncFromSheets(true));
+      document.getElementById("bannerEditTermsBtn").addEventListener("click", openTermsEditModal);
+      document.getElementById("sheetsCloseBtn").addEventListener("click", closeSheetsModal);
+      document.getElementById("sheetsCancelBtn").addEventListener("click", closeSheetsModal);
+      document.getElementById("sheetsForm").addEventListener("submit", handleSheetsSubmit);
+      document.getElementById("sheetsDisconnectBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(SHEETS_URL_STORAGE_KEY); } catch (err) {}
+        setSyncBadge("Mode Lokal", "local");
+        closeSheetsModal();
+        showToast("Koneksi Google Sheets diputuskan.");
+      });
+      document.getElementById("sheetsModal").addEventListener("click", (e) => {
+        if (e.target.id === "sheetsModal") closeSheetsModal();
+      });
+      document.getElementById("adminLoginCloseBtn").addEventListener("click", closeAdminLogin);
+      document.getElementById("adminLoginCancelBtn").addEventListener("click", closeAdminLogin);
+      document.getElementById("adminLoginForm").addEventListener("submit", handleAdminLogin);
+      document.getElementById("adminLoginModal").addEventListener("click", (e) => {
+        if (e.target.id === "adminLoginModal") closeAdminLogin();
+      });
+
+      // Terms & Conditions view & edit modals
+      document.getElementById("openTermsBtn").addEventListener("click", openTermsModal);
+      document.getElementById("termsCloseBtn").addEventListener("click", closeTermsModal);
+      document.getElementById("termsAgreeBtn").addEventListener("click", closeTermsModal);
+      document.getElementById("termsEditFromModalBtn").addEventListener("click", () => {
+        closeTermsModal();
+        openTermsEditModal();
+      });
+      document.getElementById("termsModal").addEventListener("click", (e) => {
+        if (e.target.id === "termsModal") closeTermsModal();
+      });
+
+      document.getElementById("termsEditCloseBtn").addEventListener("click", closeTermsEditModal);
+      document.getElementById("termsEditCancelBtn").addEventListener("click", closeTermsEditModal);
+      document.getElementById("termsEditForm").addEventListener("submit", handleTermsEditSubmit);
+      document.getElementById("termsResetDefaultBtn").addEventListener("click", () => {
+        termsData = JSON.parse(JSON.stringify(DEFAULT_TERMS));
+        saveTerms();
+        renderTerms();
+        openTermsEditModal();
+        showToast("Syarat & Ketentuan dikembalikan ke default.");
+      });
+      document.getElementById("termsEditModal").addEventListener("click", (e) => {
+        if (e.target.id === "termsEditModal") closeTermsEditModal();
+      });
+
+      // Escape key closes topmost open modal
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.getElementById("deleteModal").classList.contains("open")) closeDeleteModal();
+        else if (document.getElementById("invFormModal").classList.contains("open")) closeInvFormModal();
+        else if (document.getElementById("termsEditModal").classList.contains("open")) closeTermsEditModal();
+        else if (document.getElementById("adminLoginModal").classList.contains("open")) closeAdminLogin();
+        else if (document.getElementById("formModal").classList.contains("open")) closeFormModal();
+        else if (document.getElementById("detailModal").classList.contains("open")) closeModal();
+        else if (document.getElementById("termsModal").classList.contains("open")) closeTermsModal();
+      });
+
+      // Sinkronkan dari Google Sheets jika URL sudah diisi
+      syncFromSheets(false);
+
+      // Tampilkan pop-up Syarat & Ketentuan setiap pertama buka / refresh
+      openTermsModal();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
