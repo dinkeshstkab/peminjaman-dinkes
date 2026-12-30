@@ -1478,6 +1478,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           Syarat &amp; Ketentuan
         </button>
+        <button type="button" class="btn" id="openSkmBtn" title="Buka barcode Survei Kepuasan Masyarakat (SKM)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Barcode SKM
+        </button>
         <button type="button" class="btn btn-success" id="addScheduleBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Tambah Jadwal
@@ -1659,7 +1663,7 @@
     <!-- END TAB 2 -->
 
     <p class="footer-note">
-      Dibuat Oleh AI
+      Terhubung langsung ke Google Sheets. Status jadwal dihitung otomatis dari tanggal hari ini.
     </p>
   </div>
 
@@ -3992,6 +3996,7 @@
 
       // Terms & Conditions view & edit modals
       document.getElementById("openTermsBtn").addEventListener("click", openTermsModal);
+      document.getElementById("openSkmBtn").addEventListener("click", openSkmModal);
       document.getElementById("termsCloseBtn").addEventListener("click", closeTermsModal);
       document.getElementById("termsAgreeBtn").addEventListener("click", closeTermsModal);
       document.getElementById("termsEditFromModalBtn").addEventListener("click", () => {
